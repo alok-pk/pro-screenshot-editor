@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Screenshot Text Editor</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #0f172a;
+            color: #fff;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 {
+            color: #38bdf8;
+            font-size: 18px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .toolbar {
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+        .toolbar input, .toolbar button, .toolbar select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #fff;
+            font-size: 13px;
+        }
+        .toolbar button {
+            background: #0284c7;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .toolbar button.save-btn {
+            background: #22c55e;
+        }
+        .canvas-area {
+            position: relative;
+            max-width: 100%;
+            border: 2px dashed #38bdf8;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #000;
+        }
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+        /* क्लिक करने पर दिखने वाला लाइव इनपुट बॉक्स */
+        #floatingInput {
+            position: absolute;
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #000;
+            border: 2px solid #0284c7;
+            padding: 2px 5px;
+            font-weight: bold;
+            outline: none;
+            z-index: 100;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Pro Screenshot Text Editor</h2>
+
+<div class="toolbar">
+    <input type="file" id="imageLoader" accept="image/*">
+    <input type="text" id="userInputText" placeholder="नया टेक्स्ट यहाँ लिखें..." style="flex: 1; min-width: 140px;">
+    <select id="textSize">
+        <option value="16">16px</option>
+        <option value="20" selected>20px</option>
+        <option value="28">28px</option>
+        <option value="36">36px</option>
+        <option value="48">48px</option>
+    </select>
+    <input type="color" id="textColor" value="#000000" title="टेक्स्ट रंग">
+    <button class="save-btn" onclick="downloadImage()">डाउनलोड करें</button>
+</div>
+
+<div class="canvas-area" id="canvasContainer">
+    <input type="text" id="floatingInput" placeholder="लिखें..." onkeydown="handleTyping(event)">
+    <canvas id="imageCanvas"></canvas>
+</div>
+
+<script>
+    const imageLoader = document.getElementById('imageLoader');
+    const canvas = document.getElementById('imageCanvas');
+    const ctx = canvas.getContext('2d');
+    const floatingInput = document.getElementById('floatingInput');
+    const container = document.getElementById('canvasContainer');
+
+    let currentX = 0;
+    let currentY = 0;
+
+    imageLoader.addEventListener('change', function(e) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const img = new Image();
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0);
+            }
+            img.src = event.target.result;
+        }
+        reader.readAsDataURL(e.target.files[0]);
+    });
+
+    // कैनवा पर कहीं भी क्लिक करने पर वहाँ इनपुट बॉक्स प्रकट होगा
+    canvas.addEventListener('click', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        currentX = (e.clientX - rect.left) * scaleX;
+        currentY = (e.clientY - rect.top) * scaleY;
+
+        // अगर ऊपर बॉक्स में कोई टेक्स्ट लिखा है, तो सीधा छाप दें, नहीं तो लाइव टाइपिंग बॉक्स खोलें
+        const quickText = document.getElementById('userInputText').value;
+        const size = document.getElementById('textSize').value;
+        const color = document.getElementById('textColor').value;
+
+        if (quickText.trim() !== "") {
+            ctx.font = `bold ${size}px Arial`;
+            ctx.fillStyle = color;
+            ctx.fillText(quickText, currentX, currentY);
+        } else {
+            // लाइव टाइपिंग पोजीशन सेट करें
+            floatingInput.style.left = (e.clientX - rect.left) + 'px';
+            floatingInput.style.top = (e.clientY - rect.top) + 'px';
+            floatingInput.style.fontSize = (size / scaleX) + 'px';
+            floatingInput.style.color = color;
+            floatingInput.style.display = 'block';
+            floatingInput.focus();
+        }
+    });
+
+    function handleTyping(e) {
+        if (e.key === 'Enter') {
+            const text = floatingInput.value;
+            const size = document.getElementById('textSize').value;
+            const color = document.getElementById('textColor').value;
+
+            if (text) {
+                ctx.font = `bold ${size}px Arial`;
+                ctx.fillStyle = color;
+                ctx.fillText(text, currentX, currentY);
+            }
+            floatingInput.value = '';
+            floatingInput.style.display = 'none';
+        }
+    }
+
+    function downloadImage() {
+        const link = document.createElement('a');
+        link.download = 'edited-image.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    }
+</script>
+
+</body>
+</html>

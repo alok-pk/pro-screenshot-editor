@@ -1,186 +1,994 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pro Screenshot Text Editor</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-        body {
-            background-color: #0f172a;
-            color: #fff;
-            padding: 10px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        h2 {
-            color: #38bdf8;
-            font-size: 18px;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-        .toolbar {
-            background: #1e293b;
-            padding: 10px;
-            border-radius: 8px;
-            width: 100%;
-            max-width: 600px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 10px;
-            align-items: center;
-            justify-content: center;
-        }
-        .toolbar input, .toolbar button, .toolbar select {
-            padding: 8px;
-            border-radius: 5px;
-            border: 1px solid #334155;
-            background: #0f172a;
-            color: #fff;
-            font-size: 13px;
-        }
-        .toolbar button {
-            background: #0284c7;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
-        .toolbar button.save-btn {
-            background: #22c55e;
-        }
-        .canvas-area {
-            position: relative;
-            max-width: 100%;
-            border: 2px dashed #38bdf8;
-            border-radius: 8px;
-            overflow: hidden;
-            background: #000;
-        }
-        canvas {
-            display: block;
-            max-width: 100%;
-            height: auto;
-        }
-        /* क्लिक करने पर दिखने वाला लाइव इनपुट बॉक्स */
-        #floatingInput {
-            position: absolute;
-            display: none;
-            background: rgba(255, 255, 255, 0.9);
-            color: #000;
-            border: 2px solid #0284c7;
-            padding: 2px 5px;
-            font-weight: bold;
-            outline: none;
-            z-index: 100;
-            border-radius: 4px;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>photo text eraser & in-place editor</title>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,body{
+    width:100%;
+    min-height:100%;
+    background:#0f172a;
+    color:#fff;
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+    padding:16px;
+}
+
+.app{
+    width:100%;
+    max-width:1100px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:18px;
+}
+
+.header h1{
+    font-size:clamp(23px,5vw,38px);
+    font-weight:800;
+    letter-spacing:-.5px;
+}
+
+.header p{
+    margin-top:7px;
+    color:#94a3b8;
+    font-size:14px;
+}
+
+.file-input{
+    display:none;
+}
+
+.gallery-btn{
+    width:100%;
+    min-height:64px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#2563eb,#7c3aed);
+    color:#fff;
+    font-size:18px;
+    font-weight:800;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(37,99,235,.25);
+    transition:.2s;
+}
+
+.gallery-btn:active{
+    transform:scale(.98);
+}
+
+.editor-layout{
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:16px;
+    margin-top:16px;
+}
+
+.panel{
+    background:#111c31;
+    border:1px solid #24334d;
+    border-radius:18px;
+    padding:16px;
+}
+
+.panel h2{
+    font-size:16px;
+    margin-bottom:14px;
+}
+
+.control{
+    margin-bottom:15px;
+}
+
+.control label{
+    display:block;
+    color:#cbd5e1;
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:7px;
+}
+
+.control input[type="text"],
+.control input[type="number"]{
+    width:100%;
+    height:44px;
+    border:1px solid #334155;
+    border-radius:11px;
+    background:#0b1324;
+    color:#fff;
+    outline:none;
+    padding:0 12px;
+    font-size:15px;
+}
+
+.control input[type="text"]:focus,
+.control input[type="number"]:focus{
+    border-color:#6366f1;
+}
+
+.color-row{
+    display:flex;
+    gap:8px;
+}
+
+.color-box{
+    flex:1;
+    height:45px;
+    border-radius:11px;
+    overflow:hidden;
+    border:1px solid #334155;
+    background:#0b1324;
+}
+
+.color-box input{
+    width:100%;
+    height:100%;
+    border:0;
+    padding:0;
+    background:transparent;
+}
+
+.tool-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+}
+
+.tool-btn{
+    min-height:44px;
+    border:1px solid #334155;
+    border-radius:11px;
+    background:#18243a;
+    color:#fff;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.tool-btn.active{
+    background:#4f46e5;
+    border-color:#818cf8;
+}
+
+.action-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+}
+
+.action-btn{
+    height:44px;
+    border:0;
+    border-radius:11px;
+    background:#1e293b;
+    color:#fff;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.action-btn:active{
+    transform:scale(.98);
+}
+
+.ocr-btn{
+    width:100%;
+    height:46px;
+    border:1px solid #334155;
+    border-radius:11px;
+    background:#172554;
+    color:#bfdbfe;
+    font-weight:800;
+    cursor:pointer;
+}
+
+.status{
+    margin-top:10px;
+    color:#94a3b8;
+    font-size:12px;
+    line-height:1.5;
+    min-height:18px;
+}
+
+.canvas-area{
+    background:#08101f;
+    border:1px solid #24334d;
+    border-radius:18px;
+    padding:12px;
+    min-height:500px;
+    display:flex;
+    flex-direction:column;
+}
+
+.canvas-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+.zoom-info{
+    color:#94a3b8;
+    font-size:12px;
+    font-weight:700;
+}
+
+.zoom-row{
+    display:flex;
+    gap:6px;
+}
+
+.zoom-btn{
+    width:38px;
+    height:34px;
+    border:1px solid #334155;
+    background:#111c31;
+    color:#fff;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:900;
+}
+
+.canvas-scroll{
+    flex:1;
+    overflow:auto;
+    border-radius:12px;
+    background:
+        linear-gradient(45deg,#172033 25%,transparent 25%),
+        linear-gradient(-45deg,#172033 25%,transparent 25%),
+        linear-gradient(45deg,transparent 75%,#172033 75%),
+        linear-gradient(-45deg,transparent 75%,#172033 75%);
+    background-size:20px 20px;
+    background-position:0 0,0 10px,10px -10px,-10px 0;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:10px;
+    min-height:420px;
+}
+
+.canvas-wrap{
+    position:relative;
+    display:inline-block;
+    line-height:0;
+    transform-origin:top left;
+}
+
+#canvas{
+    display:block;
+    max-width:none;
+    touch-action:none;
+    border-radius:4px;
+    box-shadow:0 8px 35px rgba(0,0,0,.45);
+}
+
+.empty-state{
+    width:100%;
+    min-height:390px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:#64748b;
+    padding:30px;
+}
+
+.empty-state div{
+    max-width:300px;
+}
+
+.empty-icon{
+    font-size:54px;
+    margin-bottom:12px;
+}
+
+.download-btn{
+    width:100%;
+    min-height:62px;
+    margin-top:16px;
+    border:0;
+    border-radius:18px;
+    background:linear-gradient(135deg,#16a34a,#059669);
+    color:#fff;
+    font-size:18px;
+    font-weight:900;
+    cursor:pointer;
+    box-shadow:0 10px 30px rgba(16,185,129,.18);
+}
+
+.download-btn:active{
+    transform:scale(.98);
+}
+
+.tip{
+    margin-top:12px;
+    padding:12px;
+    border-radius:12px;
+    background:#0b1324;
+    border:1px solid #1e293b;
+    color:#94a3b8;
+    font-size:12px;
+    line-height:1.6;
+}
+
+.ocr-box{
+    position:absolute;
+    pointer-events:none;
+    border:2px dashed #facc15;
+    display:none;
+}
+
+@media(max-width:800px){
+    body{
+        padding:10px;
+    }
+
+    .editor-layout{
+        grid-template-columns:1fr;
+    }
+
+    .panel{
+        order:2;
+    }
+
+    .canvas-area{
+        order:1;
+        min-height:430px;
+    }
+
+    .canvas-scroll{
+        min-height:350px;
+    }
+}
+
+@media(max-width:480px){
+    .header h1{
+        font-size:24px;
+    }
+
+    .gallery-btn{
+        min-height:60px;
+        font-size:17px;
+    }
+
+    .canvas-area{
+        padding:8px;
+    }
+
+    .panel{
+        padding:13px;
+    }
+}
+</style>
 </head>
+
 <body>
 
-<h2>Pro Screenshot Text Editor</h2>
+<div class="app">
 
-<div class="toolbar">
-    <input type="file" id="imageLoader" accept="image/*">
-    <input type="text" id="userInputText" placeholder="नया टेक्स्ट यहाँ लिखें..." style="flex: 1; min-width: 140px;">
-    <select id="textSize">
-        <option value="16">16px</option>
-        <option value="20" selected>20px</option>
-        <option value="28">28px</option>
-        <option value="36">36px</option>
-        <option value="48">48px</option>
-    </select>
-    <input type="color" id="textColor" value="#000000" title="टेक्स्ट रंग">
-    <button class="save-btn" onclick="downloadImage()">डाउनलोड करें</button>
-</div>
+    <div class="header">
+        <h1>photo text eraser & in-place editor</h1>
+        <p>फोटो के टेक्स्ट को हटाएँ, बदलें और उसी जगह नया टेक्स्ट लगाएँ</p>
+    </div>
 
-<div class="canvas-area" id="canvasContainer">
-    <input type="text" id="floatingInput" placeholder="लिखें..." onkeydown="handleTyping(event)">
-    <canvas id="imageCanvas"></canvas>
+    <input id="fileInput" class="file-input" type="file" accept="image/*">
+
+    <button id="galleryBtn" class="gallery-btn">
+        🖼️ गैलरी से फोटो चुनें
+    </button>
+
+    <div class="editor-layout">
+
+        <aside class="panel">
+
+            <h2>✏️ editing tools</h2>
+
+            <div class="control">
+                <label>नया टेक्स्ट</label>
+                <input id="textInput" type="text" placeholder="यहाँ टेक्स्ट लिखें">
+            </div>
+
+            <div class="control">
+                <label>फॉन्ट साइज़</label>
+                <input id="fontSize" type="number" min="5" max="500" value="40">
+            </div>
+
+            <div class="control">
+                <label>फॉन्ट स्टाइल</label>
+                <div class="tool-grid">
+                    <button id="normalBtn" class="tool-btn active">normal</button>
+                    <button id="boldBtn" class="tool-btn">bold</button>
+                </div>
+            </div>
+
+            <div class="control">
+                <label>टेक्स्ट का रंग</label>
+                <div class="color-row">
+                    <div class="color-box">
+                        <input id="textColor" type="color" value="#000000">
+                    </div>
+                </div>
+            </div>
+
+            <div class="control">
+                <label>background color</label>
+                <div class="color-row">
+                    <div class="color-box">
+                        <input id="bgColor" type="color" value="#ffffff">
+                    </div>
+                    <button id="sampleBtn" class="tool-btn">💧 pick</button>
+                </div>
+            </div>
+
+            <div class="control">
+                <label>eraser size</label>
+                <input id="brushSize" type="number" min="2" max="300" value="45">
+            </div>
+
+            <div class="control">
+                <label>tool mode</label>
+                <div class="tool-grid">
+                    <button id="replaceMode" class="tool-btn active">text</button>
+                    <button id="eraseMode" class="tool-btn">eraser</button>
+                </div>
+            </div>
+
+            <div class="control">
+                <div class="action-row">
+                    <button id="undoBtn" class="action-btn">↩️ undo</button>
+                    <button id="clearBtn" class="action-btn">🗑️ reset</button>
+                </div>
+            </div>
+
+            <div class="control">
+                <button id="ocrBtn" class="ocr-btn">🔎 OCR से टेक्स्ट खोजें</button>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div class="tip">
+                <b>कैसे इस्तेमाल करें:</b><br>
+                1. फोटो चुनें।<br>
+                2. background color लेने के लिए 💧 pick दबाएँ और फोटो के background पर टच करें।<br>
+                3. नया टेक्स्ट लिखें।<br>
+                4. <b>text</b> mode में फोटो के पुराने टेक्स्ट पर टच करें।<br>
+                5. <b>eraser</b> mode में drag करके पुराने टेक्स्ट को background color से ढकें।
+            </div>
+
+        </aside>
+
+        <main class="canvas-area">
+
+            <div class="canvas-toolbar">
+
+                <div id="zoomInfo" class="zoom-info">
+                    zoom: 100%
+                </div>
+
+                <div class="zoom-row">
+                    <button id="zoomOut" class="zoom-btn">−</button>
+                    <button id="zoomReset" class="zoom-btn">100</button>
+                    <button id="zoomIn" class="zoom-btn">+</button>
+                </div>
+
+            </div>
+
+            <div id="canvasScroll" class="canvas-scroll">
+
+                <div id="emptyState" class="empty-state">
+                    <div>
+                        <div class="empty-icon">🖼️</div>
+                        <h3>पहले फोटो चुनें</h3>
+                        <p style="margin-top:8px">
+                            आपकी फोटो यहाँ high-quality canvas पर दिखाई देगी।
+                        </p>
+                    </div>
+                </div>
+
+                <div id="canvasWrap" class="canvas-wrap" style="display:none">
+                    <canvas id="canvas"></canvas>
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <button id="downloadBtn" class="download-btn">
+        💾 Edited Photo डाउनलोड करें
+    </button>
+
 </div>
 
 <script>
-    const imageLoader = document.getElementById('imageLoader');
-    const canvas = document.getElementById('imageCanvas');
-    const ctx = canvas.getContext('2d');
-    const floatingInput = document.getElementById('floatingInput');
-    const container = document.getElementById('canvasContainer');
+"use strict";
 
-    let currentX = 0;
-    let currentY = 0;
+const fileInput = document.getElementById("fileInput");
+const galleryBtn = document.getElementById("galleryBtn");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d", { willReadFrequently:true });
+const canvasWrap = document.getElementById("canvasWrap");
+const canvasScroll = document.getElementById("canvasScroll");
+const emptyState = document.getElementById("emptyState");
 
-    imageLoader.addEventListener('change', function(e) {
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            const img = new Image();
-            img.onload = function() {
-                canvas.width = img.width;
-                canvas.height = img.height;
-                ctx.drawImage(img, 0, 0);
-            }
-            img.src = event.target.result;
+const textInput = document.getElementById("textInput");
+const fontSizeInput = document.getElementById("fontSize");
+const textColor = document.getElementById("textColor");
+const bgColor = document.getElementById("bgColor");
+const brushSize = document.getElementById("brushSize");
+
+const normalBtn = document.getElementById("normalBtn");
+const boldBtn = document.getElementById("boldBtn");
+const sampleBtn = document.getElementById("sampleBtn");
+
+const replaceMode = document.getElementById("replaceMode");
+const eraseMode = document.getElementById("eraseMode");
+
+const undoBtn = document.getElementById("undoBtn");
+const clearBtn = document.getElementById("clearBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+const ocrBtn = document.getElementById("ocrBtn");
+const statusBox = document.getElementById("status");
+
+const zoomIn = document.getElementById("zoomIn");
+const zoomOut = document.getElementById("zoomOut");
+const zoomReset = document.getElementById("zoomReset");
+const zoomInfo = document.getElementById("zoomInfo");
+
+let imageLoaded = false;
+let originalImage = null;
+let history = [];
+let fontWeight = "normal";
+let mode = "text";
+let pickingColor = false;
+let drawing = false;
+let zoom = 1;
+
+function setStatus(message) {
+    statusBox.textContent = message;
+}
+
+function pushHistory() {
+    if (!imageLoaded) return;
+
+    try {
+        history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+
+        if (history.length > 30) {
+            history.shift();
         }
-        reader.readAsDataURL(e.target.files[0]);
-    });
+    } catch (error) {
+        console.error(error);
+    }
+}
 
-    // कैनवा पर कहीं भी क्लिक करने पर वहाँ इनपुट बॉक्स प्रकट होगा
-    canvas.addEventListener('click', function(e) {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
+function restoreLast() {
+    if (!imageLoaded || history.length === 0) return;
 
-        currentX = (e.clientX - rect.left) * scaleX;
-        currentY = (e.clientY - rect.top) * scaleY;
+    const previous = history.pop();
+    ctx.putImageData(previous, 0, 0);
+    setStatus("पिछला बदलाव वापस कर दिया गया।");
+}
 
-        // अगर ऊपर बॉक्स में कोई टेक्स्ट लिखा है, तो सीधा छाप दें, नहीं तो लाइव टाइपिंग बॉक्स खोलें
-        const quickText = document.getElementById('userInputText').value;
-        const size = document.getElementById('textSize').value;
-        const color = document.getElementById('textColor').value;
+function hexToRgb(hex) {
+    hex = hex.replace("#", "");
 
-        if (quickText.trim() !== "") {
-            ctx.font = `bold ${size}px Arial`;
-            ctx.fillStyle = color;
-            ctx.fillText(quickText, currentX, currentY);
-        } else {
-            // लाइव टाइपिंग पोजीशन सेट करें
-            floatingInput.style.left = (e.clientX - rect.left) + 'px';
-            floatingInput.style.top = (e.clientY - rect.top) + 'px';
-            floatingInput.style.fontSize = (size / scaleX) + 'px';
-            floatingInput.style.color = color;
-            floatingInput.style.display = 'block';
-            floatingInput.focus();
-        }
-    });
-
-    function handleTyping(e) {
-        if (e.key === 'Enter') {
-            const text = floatingInput.value;
-            const size = document.getElementById('textSize').value;
-            const color = document.getElementById('textColor').value;
-
-            if (text) {
-                ctx.font = `bold ${size}px Arial`;
-                ctx.fillStyle = color;
-                ctx.fillText(text, currentX, currentY);
-            }
-            floatingInput.value = '';
-            floatingInput.style.display = 'none';
-        }
+    if (hex.length === 3) {
+        hex = hex.split("").map(function(char) {
+            return char + char;
+        }).join("");
     }
 
-    function downloadImage() {
-        const link = document.createElement('a');
-        link.download = 'edited-image.png';
-        link.href = canvas.toDataURL();
+    return {
+        r: parseInt(hex.substring(0, 2), 16),
+        g: parseInt(hex.substring(2, 4), 16),
+        b: parseInt(hex.substring(4, 6), 16)
+    };
+}
+
+function getCanvasPoint(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    let clientX;
+    let clientY;
+
+    if (event.touches && event.touches.length) {
+        clientX = event.touches[0].clientX;
+        clientY = event.touches[0].clientY;
+    } else {
+        clientX = event.clientX;
+        clientY = event.clientY;
+    }
+
+    return {
+        x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * scaleX)),
+        y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * scaleY))
+    };
+}
+
+function setMode(newMode) {
+    mode = newMode;
+
+    replaceMode.classList.toggle("active", mode === "text");
+    eraseMode.classList.toggle("active", mode === "eraser");
+
+    if (mode === "text") {
+        setStatus("text mode: फोटो में जहाँ टच करेंगे वहाँ नया टेक्स्ट लगेगा।");
+    } else {
+        setStatus("eraser mode: drag करके background color से area cover करें।");
+    }
+}
+
+function setWeight(weight) {
+    fontWeight = weight;
+
+    normalBtn.classList.toggle("active", weight === "normal");
+    boldBtn.classList.toggle("active", weight === "bold");
+}
+
+function drawTextAt(x, y) {
+    const text = textInput.value.trim();
+
+    if (!text) {
+        setStatus("पहले नया टेक्स्ट लिखें।");
+        return;
+    }
+
+    pushHistory();
+
+    const size = Math.max(5, Number(fontSizeInput.value) || 40);
+    const color = textColor.value;
+
+    ctx.save();
+
+    ctx.font = fontWeight + " " + size + "px Arial, sans-serif";
+    ctx.fillStyle = color;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+
+    ctx.fillText(text, x, y);
+
+    ctx.restore();
+
+    setStatus("नया टेक्स्ट फोटो में लगा दिया गया।");
+}
+
+function eraseAt(x, y) {
+    const size = Math.max(2, Number(brushSize.value) || 45);
+    const rgb = hexToRgb(bgColor.value);
+
+    ctx.save();
+
+    ctx.fillStyle = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
+    ctx.beginPath();
+    ctx.arc(x, y, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function beginInteraction(event) {
+    if (!imageLoaded) return;
+
+    event.preventDefault();
+
+    const point = getCanvasPoint(event);
+
+    if (pickingColor) {
+        const pixel = ctx.getImageData(
+            Math.floor(point.x),
+            Math.floor(point.y),
+            1,
+            1
+        ).data;
+
+        const color =
+            "#" +
+            pixel[0].toString(16).padStart(2, "0") +
+            pixel[1].toString(16).padStart(2, "0") +
+            pixel[2].toString(16).padStart(2, "0");
+
+        bgColor.value = color;
+        pickingColor = false;
+        sampleBtn.classList.remove("active");
+
+        setStatus("background color चुना गया: " + color);
+        return;
+    }
+
+    if (mode === "text") {
+        drawTextAt(point.x, point.y);
+    } else {
+        pushHistory();
+        drawing = true;
+        eraseAt(point.x, point.y);
+    }
+}
+
+function continueInteraction(event) {
+    if (!drawing || mode !== "eraser") return;
+
+    event.preventDefault();
+
+    const point = getCanvasPoint(event);
+    eraseAt(point.x, point.y);
+}
+
+function endInteraction() {
+    drawing = false;
+}
+
+galleryBtn.addEventListener("click", function() {
+    fileInput.click();
+});
+
+fileInput.addEventListener("change", function(event) {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        setStatus("कृपया image file चुनें।");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(loadEvent) {
+        const image = new Image();
+
+        image.onload = function() {
+            originalImage = image;
+
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(image, 0, 0);
+
+            history = [];
+            imageLoaded = true;
+            zoom = 1;
+
+            emptyState.style.display = "none";
+            canvasWrap.style.display = "inline-block";
+
+            updateZoom();
+
+            setStatus(
+                "फोटो लोड हो गई: " +
+                image.naturalWidth +
+                " × " +
+                image.naturalHeight +
+                " px"
+            );
+        };
+
+        image.onerror = function() {
+            setStatus("फोटो लोड नहीं हो सकी।");
+        };
+
+        image.src = loadEvent.target.result;
+    };
+
+    reader.readAsDataURL(file);
+});
+
+canvas.addEventListener("mousedown", beginInteraction);
+canvas.addEventListener("mousemove", continueInteraction);
+canvas.addEventListener("mouseup", endInteraction);
+canvas.addEventListener("mouseleave", endInteraction);
+
+canvas.addEventListener("touchstart", beginInteraction, {
+    passive:false
+});
+
+canvas.addEventListener("touchmove", continueInteraction, {
+    passive:false
+});
+
+canvas.addEventListener("touchend", endInteraction, {
+    passive:false
+});
+
+normalBtn.addEventListener("click", function() {
+    setWeight("normal");
+});
+
+boldBtn.addEventListener("click", function() {
+    setWeight("bold");
+});
+
+replaceMode.addEventListener("click", function() {
+    setMode("text");
+});
+
+eraseMode.addEventListener("click", function() {
+    setMode("eraser");
+});
+
+sampleBtn.addEventListener("click", function() {
+    if (!imageLoaded) {
+        setStatus("पहले फोटो चुनें।");
+        return;
+    }
+
+    pickingColor = !pickingColor;
+    sampleBtn.classList.toggle("active", pickingColor);
+
+    if (pickingColor) {
+        setStatus("अब फोटो के background पर टच करें। color automatically pick हो जाएगा।");
+    } else {
+        setStatus("color picker बंद कर दिया गया।");
+    }
+});
+
+undoBtn.addEventListener("click", function() {
+    restoreLast();
+});
+
+clearBtn.addEventListener("click", function() {
+    if (!imageLoaded || !originalImage) return;
+
+    pushHistory();
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(originalImage, 0, 0);
+
+    setStatus("फोटो original स्थिति में वापस आ गई।");
+});
+
+function updateZoom() {
+    zoom = Math.max(.25, Math.min(3, zoom));
+
+    canvas.style.width = Math.round(canvas.width * zoom) + "px";
+    canvas.style.height = Math.round(canvas.height * zoom) + "px";
+
+    zoomInfo.textContent = "zoom: " + Math.round(zoom * 100) + "%";
+}
+
+zoomIn.addEventListener("click", function() {
+    zoom += .1;
+    updateZoom();
+});
+
+zoomOut.addEventListener("click", function() {
+    zoom -= .1;
+    updateZoom();
+});
+
+zoomReset.addEventListener("click", function() {
+    zoom = 1;
+    updateZoom();
+});
+
+downloadBtn.addEventListener("click", function() {
+    if (!imageLoaded) {
+        setStatus("डाउनलोड करने से पहले फोटो चुनें।");
+        return;
+    }
+
+    canvas.toBlob(function(blob) {
+        if (!blob) {
+            setStatus("डाउनलोड तैयार नहीं हो सका।");
+            return;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "edited-photo-hd.png";
+
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
+
+        setTimeout(function() {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
+        setStatus("HD edited photo डाउनलोड हो गई।");
+    }, "image/png", 1);
+});
+
+ocrBtn.addEventListener("click", async function() {
+    if (!imageLoaded) {
+        setStatus("पहले फोटो चुनें।");
+        return;
     }
+
+    if (typeof Tesseract === "undefined") {
+        setStatus("OCR library load नहीं हुई। internet connection check करें।");
+        return;
+    }
+
+    ocrBtn.disabled = true;
+    ocrBtn.textContent = "⏳ OCR चल रहा है...";
+    setStatus("फोटो में text खोजा जा रहा है...");
+
+    try {
+        const result = await Tesseract.recognize(
+            canvas,
+            "eng",
+            {
+                logger: function(info) {
+                    if (info.status) {
+                        const progress = info.progress
+                            ? " " + Math.round(info.progress * 100) + "%"
+                            : "";
+
+                        setStatus("OCR: " + info.status + progress);
+                    }
+                }
+            }
+        );
+
+        const words = result.data.words || [];
+
+        if (!words.length) {
+            setStatus("कोई readable text नहीं मिला।");
+        } else {
+            setStatus(
+                words.length +
+                " text area मिले। अब किसी text पर टच करके उसे replace कर सकते हैं।"
+            );
+
+            if (words[0].bbox) {
+                const first = words[0].bbox;
+
+                const centerX = (first.x0 + first.x1) / 2;
+                const centerY = (first.y0 + first.y1) / 2;
+
+                setStatus(
+                    words.length +
+                    " text areas मिले। उदाहरण के लिए पहला text लगभग " +
+                    Math.round(centerX) +
+                    ", " +
+                    Math.round(centerY) +
+                    " पर मिला।"
+                );
+            }
+        }
+    } catch (error) {
+        console.error(error);
+        setStatus("OCR में समस्या आई।");
+    }
+
+    ocrBtn.disabled = false;
+    ocrBtn.textContent = "🔎 OCR से टेक्स्ट खोजें";
+});
+
+window.addEventListener("resize", function() {
+    if (imageLoaded) {
+        updateZoom();
+    }
+});
+
+setMode("text");
+setWeight("normal");
 </script>
 
 </body>

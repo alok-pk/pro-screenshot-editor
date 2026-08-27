@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0f172a">
+
 <title>photo text eraser & in-place editor</title>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -16,100 +17,100 @@
     -webkit-tap-highlight-color:transparent;
 }
 
-html,body{
+html,
+body{
     width:100%;
     min-height:100%;
     background:#0f172a;
     color:#fff;
-    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-family:Arial,Helvetica,sans-serif;
 }
 
 body{
-    padding:16px;
+    padding:10px;
 }
 
 .app{
     width:100%;
-    max-width:1100px;
+    max-width:1150px;
     margin:auto;
 }
 
 .header{
     text-align:center;
-    margin-bottom:18px;
+    padding:8px 0 15px;
 }
 
 .header h1{
-    font-size:clamp(23px,5vw,38px);
-    font-weight:800;
-    letter-spacing:-.5px;
+    font-size:clamp(22px,5vw,36px);
+    font-weight:900;
 }
 
 .header p{
     margin-top:7px;
     color:#94a3b8;
-    font-size:14px;
+    font-size:13px;
 }
 
 .file-input{
     display:none;
 }
 
-.gallery-btn{
+.gallery-button{
     width:100%;
-    min-height:64px;
+    min-height:62px;
     border:0;
-    border-radius:18px;
+    border-radius:17px;
     background:linear-gradient(135deg,#2563eb,#7c3aed);
     color:#fff;
     font-size:18px;
-    font-weight:800;
+    font-weight:900;
     cursor:pointer;
     box-shadow:0 10px 30px rgba(37,99,235,.25);
-    transition:.2s;
 }
 
-.gallery-btn:active{
+.gallery-button:active{
     transform:scale(.98);
 }
 
-.editor-layout{
+.main-layout{
     display:grid;
-    grid-template-columns:300px 1fr;
-    gap:16px;
-    margin-top:16px;
+    grid-template-columns:300px minmax(0,1fr);
+    gap:15px;
+    margin-top:15px;
 }
 
 .panel{
     background:#111c31;
-    border:1px solid #24334d;
+    border:1px solid #263650;
     border-radius:18px;
-    padding:16px;
+    padding:15px;
 }
 
-.panel h2{
-    font-size:16px;
-    margin-bottom:14px;
+.panel-title{
+    font-size:17px;
+    font-weight:900;
+    margin-bottom:15px;
 }
 
 .control{
-    margin-bottom:15px;
+    margin-bottom:14px;
 }
 
 .control label{
     display:block;
     color:#cbd5e1;
-    font-size:13px;
-    font-weight:700;
+    font-size:12px;
+    font-weight:800;
     margin-bottom:7px;
 }
 
-.control input[type="text"],
-.control input[type="number"]{
+.text-input,
+.number-input{
     width:100%;
     height:44px;
     border:1px solid #334155;
-    border-radius:11px;
+    border-radius:10px;
     background:#0b1324;
     color:#fff;
     outline:none;
@@ -117,26 +118,21 @@ body{
     font-size:15px;
 }
 
-.control input[type="text"]:focus,
-.control input[type="number"]:focus{
+.text-input:focus,
+.number-input:focus{
     border-color:#6366f1;
 }
 
-.color-row{
-    display:flex;
-    gap:8px;
-}
-
-.color-box{
-    flex:1;
-    height:45px;
-    border-radius:11px;
-    overflow:hidden;
+.color-input{
+    width:100%;
+    height:44px;
     border:1px solid #334155;
+    border-radius:10px;
     background:#0b1324;
+    padding:3px;
 }
 
-.color-box input{
+.color-input input{
     width:100%;
     height:100%;
     border:0;
@@ -144,23 +140,23 @@ body{
     background:transparent;
 }
 
-.tool-grid{
+.grid-2{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:8px;
+    gap:7px;
 }
 
-.tool-btn{
-    min-height:44px;
+.tool-button{
+    height:43px;
     border:1px solid #334155;
-    border-radius:11px;
+    border-radius:10px;
     background:#18243a;
     color:#fff;
-    font-weight:700;
+    font-weight:800;
     cursor:pointer;
 }
 
-.tool-btn.active{
+.tool-button.active{
     background:#4f46e5;
     border-color:#818cf8;
 }
@@ -168,85 +164,69 @@ body{
 .action-row{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:8px;
+    gap:7px;
 }
 
-.action-btn{
-    height:44px;
+.action-button{
+    height:43px;
     border:0;
-    border-radius:11px;
+    border-radius:10px;
     background:#1e293b;
     color:#fff;
     font-weight:800;
     cursor:pointer;
 }
 
-.action-btn:active{
-    transform:scale(.98);
-}
-
-.ocr-btn{
+.ocr-button{
     width:100%;
-    height:46px;
+    min-height:48px;
     border:1px solid #334155;
     border-radius:11px;
     background:#172554;
     color:#bfdbfe;
-    font-weight:800;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.ocr-button:disabled{
+    opacity:.55;
+}
+
+.delete-button{
+    width:100%;
+    height:43px;
+    border:1px solid #7f1d1d;
+    border-radius:10px;
+    background:#450a0a;
+    color:#fecaca;
+    font-weight:900;
     cursor:pointer;
 }
 
 .status{
-    margin-top:10px;
+    min-height:20px;
+    margin-top:9px;
     color:#94a3b8;
     font-size:12px;
     line-height:1.5;
-    min-height:18px;
+}
+
+.workspace{
+    min-width:0;
+    background:#08101f;
+    border:1px solid #263650;
+    border-radius:18px;
+    padding:10px;
 }
 
 .canvas-area{
-    background:#08101f;
-    border:1px solid #24334d;
-    border-radius:18px;
-    padding:12px;
-    min-height:500px;
-    display:flex;
-    flex-direction:column;
-}
-
-.canvas-toolbar{
+    width:100%;
+    min-height:450px;
+    overflow:hidden;
     display:flex;
     align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    margin-bottom:10px;
-}
-
-.zoom-info{
-    color:#94a3b8;
-    font-size:12px;
-    font-weight:700;
-}
-
-.zoom-row{
-    display:flex;
-    gap:6px;
-}
-
-.zoom-btn{
-    width:38px;
-    height:34px;
-    border:1px solid #334155;
-    background:#111c31;
-    color:#fff;
-    border-radius:9px;
-    cursor:pointer;
-    font-weight:900;
-}
-
-.canvas-scroll{
-    flex:1;
-    overflow:auto;
+    justify-content:center;
+    position:relative;
     border-radius:12px;
     background:
         linear-gradient(45deg,#172033 25%,transparent 25%),
@@ -255,91 +235,164 @@ body{
         linear-gradient(-45deg,transparent 75%,#172033 75%);
     background-size:20px 20px;
     background-position:0 0,0 10px,10px -10px,-10px 0;
-    display:flex;
-    align-items:flex-start;
-    justify-content:center;
-    padding:10px;
-    min-height:420px;
 }
 
-.canvas-wrap{
+.canvas-wrapper{
     position:relative;
-    display:inline-block;
+    display:none;
+    max-width:100%;
+    max-height:calc(100vh - 180px);
     line-height:0;
-    transform-origin:top left;
 }
 
-#canvas{
+#photoCanvas{
     display:block;
-    max-width:none;
+    width:auto;
+    height:auto;
+    max-width:100%;
+    max-height:calc(100vh - 180px);
     touch-action:none;
-    border-radius:4px;
-    box-shadow:0 8px 35px rgba(0,0,0,.45);
+    user-select:none;
+    -webkit-user-select:none;
 }
 
-.empty-state{
+#textLayer{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+}
+
+.text-box{
+    position:absolute;
+    min-width:35px;
+    min-height:25px;
+    border:2px solid #60a5fa;
+    background:rgba(15,23,42,.04);
+    pointer-events:auto;
+    cursor:move;
+    line-height:normal;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+}
+
+.text-box.selected{
+    border-color:#facc15;
+    box-shadow:0 0 0 2px rgba(250,204,21,.15);
+}
+
+.text-content{
     width:100%;
-    min-height:390px;
+    height:100%;
+    outline:none;
+    border:0;
+    background:transparent;
+    color:#fff;
+    padding:3px 5px;
+    overflow:hidden;
+    white-space:pre-wrap;
+    word-break:break-word;
+    cursor:text;
+    line-height:1.05;
+    user-select:text;
+    -webkit-user-select:text;
+}
+
+.resize-handle{
+    position:absolute;
+    right:-7px;
+    bottom:-7px;
+    width:15px;
+    height:15px;
+    border-radius:50%;
+    background:#facc15;
+    border:2px solid #0f172a;
+    cursor:nwse-resize;
+    touch-action:none;
+}
+
+.box-label{
+    position:absolute;
+    left:-2px;
+    top:-25px;
+    padding:4px 7px;
+    border-radius:6px 6px 0 0;
+    background:#facc15;
+    color:#111827;
+    font-size:10px;
+    font-weight:900;
+    line-height:16px;
+    white-space:nowrap;
+    display:none;
+}
+
+.text-box.selected .box-label{
+    display:block;
+}
+
+.empty{
+    min-height:420px;
     display:flex;
     align-items:center;
     justify-content:center;
     text-align:center;
-    color:#64748b;
     padding:30px;
-}
-
-.empty-state div{
-    max-width:300px;
+    color:#64748b;
 }
 
 .empty-icon{
-    font-size:54px;
+    font-size:55px;
     margin-bottom:12px;
 }
 
-.download-btn{
+.download-button{
     width:100%;
     min-height:62px;
-    margin-top:16px;
+    margin-top:15px;
     border:0;
-    border-radius:18px;
+    border-radius:17px;
     background:linear-gradient(135deg,#16a34a,#059669);
     color:#fff;
     font-size:18px;
     font-weight:900;
     cursor:pointer;
-    box-shadow:0 10px 30px rgba(16,185,129,.18);
 }
 
-.download-btn:active{
+.download-button:active{
     transform:scale(.98);
 }
 
-.tip{
+.help{
     margin-top:12px;
     padding:12px;
-    border-radius:12px;
+    border-radius:11px;
     background:#0b1324;
     border:1px solid #1e293b;
     color:#94a3b8;
     font-size:12px;
-    line-height:1.6;
+    line-height:1.65;
 }
 
-.ocr-box{
-    position:absolute;
-    pointer-events:none;
-    border:2px dashed #facc15;
+.detected-info{
+    margin-top:10px;
+    padding:10px;
+    background:#0b1324;
+    border-radius:10px;
+    border:1px solid #1e293b;
+    color:#94a3b8;
+    font-size:11px;
     display:none;
 }
 
 @media(max-width:800px){
-    body{
-        padding:10px;
+
+    .main-layout{
+        display:flex;
+        flex-direction:column;
     }
 
-    .editor-layout{
-        grid-template-columns:1fr;
+    .workspace{
+        order:1;
     }
 
     .panel{
@@ -347,31 +400,35 @@ body{
     }
 
     .canvas-area{
-        order:1;
-        min-height:430px;
+        min-height:330px;
     }
 
-    .canvas-scroll{
-        min-height:350px;
+    #photoCanvas{
+        max-height:65vh;
+    }
+
+    .canvas-wrapper{
+        max-height:65vh;
     }
 }
 
 @media(max-width:480px){
-    .header h1{
-        font-size:24px;
-    }
 
-    .gallery-btn{
-        min-height:60px;
-        font-size:17px;
-    }
-
-    .canvas-area{
+    body{
         padding:8px;
     }
 
+    .gallery-button{
+        font-size:17px;
+        min-height:59px;
+    }
+
+    .canvas-area{
+        min-height:300px;
+    }
+
     .panel{
-        padding:13px;
+        padding:12px;
     }
 }
 </style>
@@ -381,127 +438,241 @@ body{
 
 <div class="app">
 
-    <div class="header">
+    <header class="header">
         <h1>photo text eraser & in-place editor</h1>
-        <p>फोटो के टेक्स्ट को हटाएँ, बदलें और उसी जगह नया टेक्स्ट लगाएँ</p>
-    </div>
+        <p>text को select करें, edit करें, drag करें और resize करें</p>
+    </header>
 
-    <input id="fileInput" class="file-input" type="file" accept="image/*">
+    <input
+        id="fileInput"
+        class="file-input"
+        type="file"
+        accept="image/*"
+    >
 
-    <button id="galleryBtn" class="gallery-btn">
+    <button
+        id="galleryButton"
+        class="gallery-button"
+    >
         🖼️ गैलरी से फोटो चुनें
     </button>
 
-    <div class="editor-layout">
+    <div class="main-layout">
 
         <aside class="panel">
 
-            <h2>✏️ editing tools</h2>
-
-            <div class="control">
-                <label>नया टेक्स्ट</label>
-                <input id="textInput" type="text" placeholder="यहाँ टेक्स्ट लिखें">
+            <div class="panel-title">
+                ✏️ text editor
             </div>
 
             <div class="control">
-                <label>फॉन्ट साइज़</label>
-                <input id="fontSize" type="number" min="5" max="500" value="40">
+
+                <label>
+                    selected text / नया prompt
+                </label>
+
+                <input
+                    id="textInput"
+                    class="text-input"
+                    type="text"
+                    placeholder="text select करके यहाँ edit करें"
+                    autocomplete="off"
+                >
+
             </div>
 
             <div class="control">
-                <label>फॉन्ट स्टाइल</label>
-                <div class="tool-grid">
-                    <button id="normalBtn" class="tool-btn active">normal</button>
-                    <button id="boldBtn" class="tool-btn">bold</button>
+
+                <label>
+                    font size
+                </label>
+
+                <input
+                    id="fontSize"
+                    class="number-input"
+                    type="number"
+                    min="5"
+                    max="500"
+                    value="40"
+                >
+
+            </div>
+
+            <div class="control">
+
+                <label>
+                    font style
+                </label>
+
+                <div class="grid-2">
+
+                    <button
+                        id="normalButton"
+                        class="tool-button active"
+                    >
+                        normal
+                    </button>
+
+                    <button
+                        id="boldButton"
+                        class="tool-button"
+                    >
+                        bold
+                    </button>
+
                 </div>
+
             </div>
 
             <div class="control">
-                <label>टेक्स्ट का रंग</label>
-                <div class="color-row">
-                    <div class="color-box">
-                        <input id="textColor" type="color" value="#000000">
-                    </div>
+
+                <label>
+                    text color
+                </label>
+
+                <div class="color-input">
+                    <input
+                        id="textColor"
+                        type="color"
+                        value="#ffffff"
+                    >
                 </div>
+
             </div>
 
             <div class="control">
-                <label>background color</label>
-                <div class="color-row">
-                    <div class="color-box">
-                        <input id="bgColor" type="color" value="#ffffff">
-                    </div>
-                    <button id="sampleBtn" class="tool-btn">💧 pick</button>
+
+                <div class="grid-2">
+
+                    <button
+                        id="applyButton"
+                        class="tool-button active"
+                    >
+                        ✅ apply
+                    </button>
+
+                    <button
+                        id="deleteButton"
+                        class="delete-button"
+                    >
+                        🗑️ delete
+                    </button>
+
                 </div>
+
             </div>
 
             <div class="control">
-                <label>eraser size</label>
-                <input id="brushSize" type="number" min="2" max="300" value="45">
+
+                <button
+                    id="ocrButton"
+                    class="ocr-button"
+                >
+                    🔎 फोटो का text detect करें
+                </button>
+
             </div>
 
             <div class="control">
-                <label>tool mode</label>
-                <div class="tool-grid">
-                    <button id="replaceMode" class="tool-btn active">text</button>
-                    <button id="eraseMode" class="tool-btn">eraser</button>
-                </div>
-            </div>
 
-            <div class="control">
                 <div class="action-row">
-                    <button id="undoBtn" class="action-btn">↩️ undo</button>
-                    <button id="clearBtn" class="action-btn">🗑️ reset</button>
+
+                    <button
+                        id="undoButton"
+                        class="action-button"
+                    >
+                        ↩️ undo
+                    </button>
+
+                    <button
+                        id="resetButton"
+                        class="action-button"
+                    >
+                        🔄 reset
+                    </button>
+
                 </div>
+
             </div>
 
-            <div class="control">
-                <button id="ocrBtn" class="ocr-btn">🔎 OCR से टेक्स्ट खोजें</button>
+            <div
+                id="detectedInfo"
+                class="detected-info"
+            ></div>
+
+            <div
+                id="status"
+                class="status"
+            >
+                पहले फोटो चुनें।
             </div>
 
-            <div id="status" class="status"></div>
+            <div class="help">
 
-            <div class="tip">
-                <b>कैसे इस्तेमाल करें:</b><br>
-                1. फोटो चुनें।<br>
-                2. background color लेने के लिए 💧 pick दबाएँ और फोटो के background पर टच करें।<br>
-                3. नया टेक्स्ट लिखें।<br>
-                4. <b>text</b> mode में फोटो के पुराने टेक्स्ट पर टच करें।<br>
-                5. <b>eraser</b> mode में drag करके पुराने टेक्स्ट को background color से ढकें।
+                <b>कैसे काम करेगा:</b><br><br>
+
+                <b>1.</b> फोटो upload करें।<br>
+
+                <b>2.</b> “फोटो का text detect करें” दबाएँ।<br>
+
+                <b>3.</b> detected text पर touch करें।<br>
+
+                <b>4.</b> text के चारों तरफ yellow editable box आएगा।<br>
+
+                <b>5.</b> box के अंदर text बदलें।<br>
+
+                <b>6.</b> box को drag करके जगह बदलें।<br>
+
+                <b>7.</b> yellow corner को drag करके size बदलें।<br>
+
+                <b>8.</b> Apply दबाकर बदलाव save करें।<br><br>
+
+                <b>ध्यान दें:</b> पुराने text को हटाने के लिए surrounding pixels से smart background patch बनाया जाता है। बहुत complex background में perfect AI inpainting की guarantee नहीं है।
             </div>
 
         </aside>
 
-        <main class="canvas-area">
+        <main class="workspace">
 
-            <div class="canvas-toolbar">
+            <div
+                id="canvasArea"
+                class="canvas-area"
+            >
 
-                <div id="zoomInfo" class="zoom-info">
-                    zoom: 100%
-                </div>
-
-                <div class="zoom-row">
-                    <button id="zoomOut" class="zoom-btn">−</button>
-                    <button id="zoomReset" class="zoom-btn">100</button>
-                    <button id="zoomIn" class="zoom-btn">+</button>
-                </div>
-
-            </div>
-
-            <div id="canvasScroll" class="canvas-scroll">
-
-                <div id="emptyState" class="empty-state">
+                <div
+                    id="emptyState"
+                    class="empty"
+                >
                     <div>
-                        <div class="empty-icon">🖼️</div>
-                        <h3>पहले फोटो चुनें</h3>
+
+                        <div class="empty-icon">
+                            🖼️
+                        </div>
+
+                        <h3>
+                            आपकी फोटो यहाँ आएगी
+                        </h3>
+
                         <p style="margin-top:8px">
-                            आपकी फोटो यहाँ high-quality canvas पर दिखाई देगी।
+                            कोई automatic zoom नहीं है।
                         </p>
+
                     </div>
                 </div>
 
-                <div id="canvasWrap" class="canvas-wrap" style="display:none">
-                    <canvas id="canvas"></canvas>
+                <div
+                    id="canvasWrapper"
+                    class="canvas-wrapper"
+                >
+
+                    <canvas
+                        id="photoCanvas"
+                    ></canvas>
+
+                    <div
+                        id="textLayer"
+                    ></div>
+
                 </div>
 
             </div>
@@ -510,7 +681,10 @@ body{
 
     </div>
 
-    <button id="downloadBtn" class="download-btn">
+    <button
+        id="downloadButton"
+        class="download-button"
+    >
         💾 Edited Photo डाउनलोड करें
     </button>
 
@@ -519,476 +693,1883 @@ body{
 <script>
 "use strict";
 
-const fileInput = document.getElementById("fileInput");
-const galleryBtn = document.getElementById("galleryBtn");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d", { willReadFrequently:true });
-const canvasWrap = document.getElementById("canvasWrap");
-const canvasScroll = document.getElementById("canvasScroll");
-const emptyState = document.getElementById("emptyState");
+const fileInput =
+    document.getElementById("fileInput");
 
-const textInput = document.getElementById("textInput");
-const fontSizeInput = document.getElementById("fontSize");
-const textColor = document.getElementById("textColor");
-const bgColor = document.getElementById("bgColor");
-const brushSize = document.getElementById("brushSize");
+const galleryButton =
+    document.getElementById("galleryButton");
 
-const normalBtn = document.getElementById("normalBtn");
-const boldBtn = document.getElementById("boldBtn");
-const sampleBtn = document.getElementById("sampleBtn");
+const canvas =
+    document.getElementById("photoCanvas");
 
-const replaceMode = document.getElementById("replaceMode");
-const eraseMode = document.getElementById("eraseMode");
+const ctx =
+    canvas.getContext("2d", {
+        willReadFrequently:true
+    });
 
-const undoBtn = document.getElementById("undoBtn");
-const clearBtn = document.getElementById("clearBtn");
-const downloadBtn = document.getElementById("downloadBtn");
-const ocrBtn = document.getElementById("ocrBtn");
-const statusBox = document.getElementById("status");
+const canvasWrapper =
+    document.getElementById("canvasWrapper");
 
-const zoomIn = document.getElementById("zoomIn");
-const zoomOut = document.getElementById("zoomOut");
-const zoomReset = document.getElementById("zoomReset");
-const zoomInfo = document.getElementById("zoomInfo");
+const textLayer =
+    document.getElementById("textLayer");
 
-let imageLoaded = false;
+const emptyState =
+    document.getElementById("emptyState");
+
+const textInput =
+    document.getElementById("textInput");
+
+const fontSizeInput =
+    document.getElementById("fontSize");
+
+const textColorInput =
+    document.getElementById("textColor");
+
+const normalButton =
+    document.getElementById("normalButton");
+
+const boldButton =
+    document.getElementById("boldButton");
+
+const applyButton =
+    document.getElementById("applyButton");
+
+const deleteButton =
+    document.getElementById("deleteButton");
+
+const ocrButton =
+    document.getElementById("ocrButton");
+
+const undoButton =
+    document.getElementById("undoButton");
+
+const resetButton =
+    document.getElementById("resetButton");
+
+const downloadButton =
+    document.getElementById("downloadButton");
+
+const statusBox =
+    document.getElementById("status");
+
+const detectedInfo =
+    document.getElementById("detectedInfo");
+
+let loaded = false;
+
 let originalImage = null;
-let history = [];
-let fontWeight = "normal";
-let mode = "text";
-let pickingColor = false;
-let drawing = false;
-let zoom = 1;
 
-function setStatus(message) {
+let ocrWords = [];
+
+let textObjects = [];
+
+let selectedObject = null;
+
+let fontWeight = "normal";
+
+let history = [];
+
+let interaction = null;
+
+let objectId = 1;
+
+function setStatus(message){
     statusBox.textContent = message;
 }
 
-function pushHistory() {
-    if (!imageLoaded) return;
+function saveState(){
 
-    try {
-        history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    try{
 
-        if (history.length > 30) {
+        const state = {
+            objects:textObjects.map(function(obj){
+                return {
+                    id:obj.id,
+                    x:obj.x,
+                    y:obj.y,
+                    width:obj.width,
+                    height:obj.height,
+                    text:obj.text,
+                    fontSize:obj.fontSize,
+                    fontWeight:obj.fontWeight,
+                    color:obj.color,
+                    originalText:obj.originalText
+                };
+            })
+        };
+
+        history.push(
+            JSON.stringify(state)
+        );
+
+        if(history.length > 25){
             history.shift();
         }
-    } catch (error) {
+
+    }catch(error){
         console.error(error);
     }
 }
 
-function restoreLast() {
-    if (!imageLoaded || history.length === 0) return;
+function restoreState(){
 
-    const previous = history.pop();
-    ctx.putImageData(previous, 0, 0);
-    setStatus("पिछला बदलाव वापस कर दिया गया।");
+    if(history.length === 0){
+
+        setStatus(
+            "undo करने के लिए कोई बदलाव नहीं है।"
+        );
+
+        return;
+    }
+
+    const state =
+        JSON.parse(history.pop());
+
+    textObjects =
+        state.objects.map(function(obj){
+
+            return {
+                ...obj,
+                element:null,
+                content:null,
+                handle:null,
+                label:null
+            };
+        });
+
+    selectedObject = null;
+
+    renderCanvas();
+
+    renderTextLayer();
+
+    setStatus(
+        "पिछला बदलाव वापस कर दिया गया।"
+    );
 }
 
-function hexToRgb(hex) {
-    hex = hex.replace("#", "");
+function clearLayer(){
 
-    if (hex.length === 3) {
-        hex = hex.split("").map(function(char) {
-            return char + char;
-        }).join("");
+    while(textLayer.firstChild){
+        textLayer.removeChild(
+            textLayer.firstChild
+        );
+    }
+}
+
+function hexToRgb(hex){
+
+    let value =
+        hex.replace("#","");
+
+    if(value.length === 3){
+
+        value =
+            value
+                .split("")
+                .map(function(char){
+                    return char + char;
+                })
+                .join("");
     }
 
     return {
-        r: parseInt(hex.substring(0, 2), 16),
-        g: parseInt(hex.substring(2, 4), 16),
-        b: parseInt(hex.substring(4, 6), 16)
+        r:parseInt(value.substring(0,2),16),
+        g:parseInt(value.substring(2,4),16),
+        b:parseInt(value.substring(4,6),16)
     };
 }
 
-function getCanvasPoint(event) {
-    const rect = canvas.getBoundingClientRect();
+function rgbToHex(r,g,b){
 
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    return "#" +
+        [r,g,b]
+            .map(function(value){
+                return Math.max(
+                    0,
+                    Math.min(
+                        255,
+                        Math.round(value)
+                    )
+                )
+                .toString(16)
+                .padStart(2,"0");
+            })
+            .join("");
+}
+
+function getCanvasScale(){
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    return {
+        x:
+            canvas.width /
+            rect.width,
+
+        y:
+            canvas.height /
+            rect.height
+    };
+}
+
+function getCanvasPoint(event){
+
+    const rect =
+        canvas.getBoundingClientRect();
+
+    const scale =
+        getCanvasScale();
 
     let clientX;
     let clientY;
 
-    if (event.touches && event.touches.length) {
-        clientX = event.touches[0].clientX;
-        clientY = event.touches[0].clientY;
-    } else {
-        clientX = event.clientX;
-        clientY = event.clientY;
+    if(
+        event.touches &&
+        event.touches.length
+    ){
+
+        clientX =
+            event.touches[0].clientX;
+
+        clientY =
+            event.touches[0].clientY;
+
+    }else{
+
+        clientX =
+            event.clientX;
+
+        clientY =
+            event.clientY;
     }
 
     return {
-        x: Math.max(0, Math.min(canvas.width, (clientX - rect.left) * scaleX)),
-        y: Math.max(0, Math.min(canvas.height, (clientY - rect.top) * scaleY))
+        x:
+            (clientX - rect.left) *
+            scale.x,
+
+        y:
+            (clientY - rect.top) *
+            scale.y
     };
 }
 
-function setMode(newMode) {
-    mode = newMode;
-
-    replaceMode.classList.toggle("active", mode === "text");
-    eraseMode.classList.toggle("active", mode === "eraser");
-
-    if (mode === "text") {
-        setStatus("text mode: फोटो में जहाँ टच करेंगे वहाँ नया टेक्स्ट लगेगा।");
-    } else {
-        setStatus("eraser mode: drag करके background color से area cover करें।");
-    }
-}
-
-function setWeight(weight) {
-    fontWeight = weight;
-
-    normalBtn.classList.toggle("active", weight === "normal");
-    boldBtn.classList.toggle("active", weight === "bold");
-}
-
-function drawTextAt(x, y) {
-    const text = textInput.value.trim();
-
-    if (!text) {
-        setStatus("पहले नया टेक्स्ट लिखें।");
-        return;
-    }
-
-    pushHistory();
-
-    const size = Math.max(5, Number(fontSizeInput.value) || 40);
-    const color = textColor.value;
-
-    ctx.save();
-
-    ctx.font = fontWeight + " " + size + "px Arial, sans-serif";
-    ctx.fillStyle = color;
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
-
-    ctx.fillText(text, x, y);
-
-    ctx.restore();
-
-    setStatus("नया टेक्स्ट फोटो में लगा दिया गया।");
-}
-
-function eraseAt(x, y) {
-    const size = Math.max(2, Number(brushSize.value) || 45);
-    const rgb = hexToRgb(bgColor.value);
-
-    ctx.save();
-
-    ctx.fillStyle = "rgb(" + rgb.r + "," + rgb.g + "," + rgb.b + ")";
-    ctx.beginPath();
-    ctx.arc(x, y, size / 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
-}
-
-function beginInteraction(event) {
-    if (!imageLoaded) return;
-
-    event.preventDefault();
-
-    const point = getCanvasPoint(event);
-
-    if (pickingColor) {
-        const pixel = ctx.getImageData(
-            Math.floor(point.x),
-            Math.floor(point.y),
-            1,
-            1
-        ).data;
-
-        const color =
-            "#" +
-            pixel[0].toString(16).padStart(2, "0") +
-            pixel[1].toString(16).padStart(2, "0") +
-            pixel[2].toString(16).padStart(2, "0");
-
-        bgColor.value = color;
-        pickingColor = false;
-        sampleBtn.classList.remove("active");
-
-        setStatus("background color चुना गया: " + color);
-        return;
-    }
-
-    if (mode === "text") {
-        drawTextAt(point.x, point.y);
-    } else {
-        pushHistory();
-        drawing = true;
-        eraseAt(point.x, point.y);
-    }
-}
-
-function continueInteraction(event) {
-    if (!drawing || mode !== "eraser") return;
-
-    event.preventDefault();
-
-    const point = getCanvasPoint(event);
-    eraseAt(point.x, point.y);
-}
-
-function endInteraction() {
-    drawing = false;
-}
-
-galleryBtn.addEventListener("click", function() {
-    fileInput.click();
-});
-
-fileInput.addEventListener("change", function(event) {
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        setStatus("कृपया image file चुनें।");
-        return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = function(loadEvent) {
-        const image = new Image();
-
-        image.onload = function() {
-            originalImage = image;
-
-            canvas.width = image.naturalWidth;
-            canvas.height = image.naturalHeight;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.drawImage(image, 0, 0);
-
-            history = [];
-            imageLoaded = true;
-            zoom = 1;
-
-            emptyState.style.display = "none";
-            canvasWrap.style.display = "inline-block";
-
-            updateZoom();
-
-            setStatus(
-                "फोटो लोड हो गई: " +
-                image.naturalWidth +
-                " × " +
-                image.naturalHeight +
-                " px"
-            );
-        };
-
-        image.onerror = function() {
-            setStatus("फोटो लोड नहीं हो सकी।");
-        };
-
-        image.src = loadEvent.target.result;
-    };
-
-    reader.readAsDataURL(file);
-});
-
-canvas.addEventListener("mousedown", beginInteraction);
-canvas.addEventListener("mousemove", continueInteraction);
-canvas.addEventListener("mouseup", endInteraction);
-canvas.addEventListener("mouseleave", endInteraction);
-
-canvas.addEventListener("touchstart", beginInteraction, {
-    passive:false
-});
-
-canvas.addEventListener("touchmove", continueInteraction, {
-    passive:false
-});
-
-canvas.addEventListener("touchend", endInteraction, {
-    passive:false
-});
-
-normalBtn.addEventListener("click", function() {
-    setWeight("normal");
-});
-
-boldBtn.addEventListener("click", function() {
-    setWeight("bold");
-});
-
-replaceMode.addEventListener("click", function() {
-    setMode("text");
-});
-
-eraseMode.addEventListener("click", function() {
-    setMode("eraser");
-});
-
-sampleBtn.addEventListener("click", function() {
-    if (!imageLoaded) {
-        setStatus("पहले फोटो चुनें।");
-        return;
-    }
-
-    pickingColor = !pickingColor;
-    sampleBtn.classList.toggle("active", pickingColor);
-
-    if (pickingColor) {
-        setStatus("अब फोटो के background पर टच करें। color automatically pick हो जाएगा।");
-    } else {
-        setStatus("color picker बंद कर दिया गया।");
-    }
-});
-
-undoBtn.addEventListener("click", function() {
-    restoreLast();
-});
-
-clearBtn.addEventListener("click", function() {
-    if (!imageLoaded || !originalImage) return;
-
-    pushHistory();
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(originalImage, 0, 0);
-
-    setStatus("फोटो original स्थिति में वापस आ गई।");
-});
-
-function updateZoom() {
-    zoom = Math.max(.25, Math.min(3, zoom));
-
-    canvas.style.width = Math.round(canvas.width * zoom) + "px";
-    canvas.style.height = Math.round(canvas.height * zoom) + "px";
-
-    zoomInfo.textContent = "zoom: " + Math.round(zoom * 100) + "%";
-}
-
-zoomIn.addEventListener("click", function() {
-    zoom += .1;
-    updateZoom();
-});
-
-zoomOut.addEventListener("click", function() {
-    zoom -= .1;
-    updateZoom();
-});
-
-zoomReset.addEventListener("click", function() {
-    zoom = 1;
-    updateZoom();
-});
-
-downloadBtn.addEventListener("click", function() {
-    if (!imageLoaded) {
-        setStatus("डाउनलोड करने से पहले फोटो चुनें।");
-        return;
-    }
-
-    canvas.toBlob(function(blob) {
-        if (!blob) {
-            setStatus("डाउनलोड तैयार नहीं हो सका।");
-            return;
-        }
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "edited-photo-hd.png";
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(function() {
-            URL.revokeObjectURL(url);
-        }, 1000);
-
-        setStatus("HD edited photo डाउनलोड हो गई।");
-    }, "image/png", 1);
-});
-
-ocrBtn.addEventListener("click", async function() {
-    if (!imageLoaded) {
-        setStatus("पहले फोटो चुनें।");
-        return;
-    }
-
-    if (typeof Tesseract === "undefined") {
-        setStatus("OCR library load नहीं हुई। internet connection check करें।");
-        return;
-    }
-
-    ocrBtn.disabled = true;
-    ocrBtn.textContent = "⏳ OCR चल रहा है...";
-    setStatus("फोटो में text खोजा जा रहा है...");
-
-    try {
-        const result = await Tesseract.recognize(
-            canvas,
-            "eng",
-            {
-                logger: function(info) {
-                    if (info.status) {
-                        const progress = info.progress
-                            ? " " + Math.round(info.progress * 100) + "%"
-                            : "";
-
-                        setStatus("OCR: " + info.status + progress);
-                    }
-                }
-            }
+function createObjectFromWord(word){
+
+    const width =
+        Math.max(
+            40,
+            word.x1 - word.x0
         );
 
-        const words = result.data.words || [];
+    const height =
+        Math.max(
+            25,
+            word.y1 - word.y0
+        );
 
-        if (!words.length) {
-            setStatus("कोई readable text नहीं मिला।");
-        } else {
-            setStatus(
-                words.length +
-                " text area मिले। अब किसी text पर टच करके उसे replace कर सकते हैं।"
-            );
+    const object = {
 
-            if (words[0].bbox) {
-                const first = words[0].bbox;
+        id:objectId++,
 
-                const centerX = (first.x0 + first.x1) / 2;
-                const centerY = (first.y0 + first.y1) / 2;
+        x:word.x0,
 
-                setStatus(
-                    words.length +
-                    " text areas मिले। उदाहरण के लिए पहला text लगभग " +
-                    Math.round(centerX) +
-                    ", " +
-                    Math.round(centerY) +
-                    " पर मिला।"
+        y:word.y0,
+
+        width:width,
+
+        height:height,
+
+        text:word.text,
+
+        originalText:word.text,
+
+        fontSize:
+            Math.max(
+                12,
+                Math.round(
+                    height * .85
+                )
+            ),
+
+        fontWeight:"normal",
+
+        color:"#ffffff",
+
+        element:null,
+
+        content:null,
+
+        handle:null,
+
+        label:null
+    };
+
+    textObjects.push(object);
+
+    return object;
+}
+
+function selectObject(object){
+
+    selectedObject =
+        object;
+
+    textObjects.forEach(
+        function(item){
+
+            if(item.element){
+
+                item.element.classList.toggle(
+                    "selected",
+                    item === object
                 );
             }
         }
-    } catch (error) {
-        console.error(error);
-        setStatus("OCR में समस्या आई।");
+    );
+
+    if(object){
+
+        textInput.value =
+            object.text;
+
+        fontSizeInput.value =
+            Math.round(
+                object.fontSize
+            );
+
+        textColorInput.value =
+            object.color || "#ffffff";
+
+        fontWeight =
+            object.fontWeight ||
+            "normal";
+
+        normalButton.classList.toggle(
+            "active",
+            fontWeight === "normal"
+        );
+
+        boldButton.classList.toggle(
+            "active",
+            fontWeight === "bold"
+        );
+
+        setStatus(
+            "selected: " +
+            object.originalText
+        );
+    }
+}
+
+function updateObjectFromControls(){
+
+    if(!selectedObject){
+
+        setStatus(
+            "पहले फोटो में किसी text box को select करें।"
+        );
+
+        return;
     }
 
-    ocrBtn.disabled = false;
-    ocrBtn.textContent = "🔎 OCR से टेक्स्ट खोजें";
-});
+    saveState();
 
-window.addEventListener("resize", function() {
-    if (imageLoaded) {
-        updateZoom();
+    selectedObject.text =
+        textInput.value;
+
+    selectedObject.fontSize =
+        Math.max(
+            5,
+            Number(
+                fontSizeInput.value
+            ) || 40
+        );
+
+    selectedObject.color =
+        textColorInput.value;
+
+    selectedObject.fontWeight =
+        fontWeight;
+
+    renderCanvas();
+
+    renderTextLayer();
+
+    selectObject(
+        selectedObject
+    );
+
+    setStatus(
+        "text update हो गया।"
+    );
+}
+
+function drawTextForExport(object){
+
+    const x =
+        object.x;
+
+    const y =
+        object.y;
+
+    const width =
+        object.width;
+
+    const height =
+        object.height;
+
+    ctx.save();
+
+    ctx.font =
+        object.fontWeight +
+        " " +
+        object.fontSize +
+        "px Arial,Helvetica,sans-serif";
+
+    ctx.fillStyle =
+        object.color;
+
+    ctx.textAlign =
+        "left";
+
+    ctx.textBaseline =
+        "middle";
+
+    ctx.fillText(
+        object.text,
+        x + 3,
+        y + height / 2
+    );
+
+    ctx.restore();
+}
+
+function getBackgroundPatch(object){
+
+    const x =
+        Math.max(
+            0,
+            Math.floor(object.x)
+        );
+
+    const y =
+        Math.max(
+            0,
+            Math.floor(object.y)
+        );
+
+    const width =
+        Math.min(
+            canvas.width - x,
+            Math.max(
+                1,
+                Math.floor(object.width)
+            )
+        );
+
+    const height =
+        Math.min(
+            canvas.height - y,
+            Math.max(
+                1,
+                Math.floor(object.height)
+            )
+        );
+
+    if(width <= 0 || height <= 0){
+        return null;
     }
-});
 
-setMode("text");
-setWeight("normal");
+    const pad =
+        Math.max(
+            3,
+            Math.min(
+                20,
+                Math.round(
+                    Math.min(
+                        width,
+                        height
+                    ) * .2
+                )
+            )
+        );
+
+    let topSamples = [];
+    let bottomSamples = [];
+    let leftSamples = [];
+    let rightSamples = [];
+
+    function samplePixel(px,py){
+
+        if(
+            px < 0 ||
+            py < 0 ||
+            px >= canvas.width ||
+            py >= canvas.height
+        ){
+            return null;
+        }
+
+        const data =
+            ctx.getImageData(
+                px,
+                py,
+                1,
+                1
+            ).data;
+
+        return {
+            r:data[0],
+            g:data[1],
+            b:data[2]
+        };
+    }
+
+    for(
+        let i = 0;
+        i < Math.max(3,width);
+        i += Math.max(1,Math.floor(width / 12))
+    ){
+
+        const px =
+            Math.min(
+                canvas.width - 1,
+                x + i
+            );
+
+        const top =
+            samplePixel(
+                px,
+                Math.max(
+                    0,
+                    y - pad
+                )
+            );
+
+        const bottom =
+            samplePixel(
+                px,
+                Math.min(
+                    canvas.height - 1,
+                    y + height + pad
+                )
+            );
+
+        if(top){
+            topSamples.push(top);
+        }
+
+        if(bottom){
+            bottomSamples.push(bottom);
+        }
+    }
+
+    for(
+        let i = 0;
+        i < Math.max(3,height);
+        i += Math.max(1,Math.floor(height / 12))
+    ){
+
+        const py =
+            Math.min(
+                canvas.height - 1,
+                y + i
+            );
+
+        const left =
+            samplePixel(
+                Math.max(
+                    0,
+                    x - pad
+                ),
+                py
+            );
+
+        const right =
+            samplePixel(
+                Math.min(
+                    canvas.width - 1,
+                    x + width + pad
+                ),
+                py
+            );
+
+        if(left){
+            leftSamples.push(left);
+        }
+
+        if(right){
+            rightSamples.push(right);
+        }
+    }
+
+    const all =
+        topSamples
+            .concat(
+                bottomSamples,
+                leftSamples,
+                rightSamples
+            );
+
+    if(!all.length){
+        return null;
+    }
+
+    let r = 0;
+    let g = 0;
+    let b = 0;
+
+    all.forEach(function(pixel){
+
+        r += pixel.r;
+        g += pixel.g;
+        b += pixel.b;
+
+    });
+
+    r /= all.length;
+    g /= all.length;
+    b /= all.length;
+
+    return {
+        color:
+            rgbToHex(
+                r,
+                g,
+                b
+            ),
+
+        x:x,
+
+        y:y,
+
+        width:width,
+
+        height:height
+    };
+}
+
+function coverObjectBackground(object){
+
+    const patch =
+        getBackgroundPatch(
+            object
+        );
+
+    if(!patch){
+        return;
+    }
+
+    const rgb =
+        hexToRgb(
+            patch.color
+        );
+
+    ctx.fillStyle =
+        "rgb(" +
+        rgb.r +
+        "," +
+        rgb.g +
+        "," +
+        rgb.b +
+        ")";
+
+    ctx.fillRect(
+        patch.x,
+        patch.y,
+        patch.width,
+        patch.height
+    );
+}
+
+function renderCanvas(){
+
+    if(
+        !loaded ||
+        !originalImage
+    ){
+        return;
+    }
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.drawImage(
+        originalImage,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    textObjects.forEach(
+        function(object){
+
+            if(
+                object.text !==
+                object.originalText
+            ){
+
+                coverObjectBackground(
+                    object
+                );
+            }
+        }
+    );
+
+    textObjects.forEach(
+        function(object){
+
+            if(object.applied){
+                drawTextForExport(
+                    object
+                );
+            }
+        }
+    );
+}
+
+function createTextElement(object){
+
+    const box =
+        document.createElement("div");
+
+    box.className =
+        "text-box";
+
+    const label =
+        document.createElement("div");
+
+    label.className =
+        "box-label";
+
+    label.textContent =
+        "text";
+
+    const content =
+        document.createElement("div");
+
+    content.className =
+        "text-content";
+
+    content.contentEditable =
+        "true";
+
+    content.spellcheck =
+        false;
+
+    content.textContent =
+        object.text;
+
+    const handle =
+        document.createElement("div");
+
+    handle.className =
+        "resize-handle";
+
+    box.appendChild(
+        label
+    );
+
+    box.appendChild(
+        content
+    );
+
+    box.appendChild(
+        handle
+    );
+
+    textLayer.appendChild(
+        box
+    );
+
+    object.element =
+        box;
+
+    object.content =
+        content;
+
+    object.handle =
+        handle;
+
+    object.label =
+        label;
+
+    function updatePosition(){
+
+        box.style.left =
+            (
+                object.x /
+                canvas.width *
+                100
+            ) + "%";
+
+        box.style.top =
+            (
+                object.y /
+                canvas.height *
+                100
+            ) + "%";
+
+        box.style.width =
+            (
+                object.width /
+                canvas.width *
+                100
+            ) + "%";
+
+        box.style.height =
+            (
+                object.height /
+                canvas.height *
+                100
+            ) + "%";
+
+        content.style.fontSize =
+            (
+                object.fontSize /
+                canvas.width *
+                100 *
+                canvas.width /
+                canvasWrapper.clientWidth
+            ) + "px";
+
+        content.style.fontWeight =
+            object.fontWeight;
+
+        content.style.color =
+            object.color;
+    }
+
+    updatePosition();
+
+    box.addEventListener(
+        "pointerdown",
+        function(event){
+
+            if(
+                event.target === handle ||
+                event.target === content
+            ){
+                return;
+            }
+
+            event.preventDefault();
+
+            selectObject(
+                object
+            );
+
+            interaction = {
+
+                type:"move",
+
+                object:object,
+
+                startX:event.clientX,
+
+                startY:event.clientY,
+
+                originalX:object.x,
+
+                originalY:object.y
+            };
+
+            box.setPointerCapture(
+                event.pointerId
+            );
+        }
+    );
+
+    content.addEventListener(
+        "focus",
+        function(){
+
+            selectObject(
+                object
+            );
+        }
+    );
+
+    content.addEventListener(
+        "input",
+        function(){
+
+            object.text =
+                content.textContent;
+
+            if(
+                selectedObject ===
+                object
+            ){
+                textInput.value =
+                    object.text;
+            }
+
+            object.applied = true;
+
+            renderCanvas();
+        }
+    );
+
+    handle.addEventListener(
+        "pointerdown",
+        function(event){
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            selectObject(
+                object
+            );
+
+            interaction = {
+
+                type:"resize",
+
+                object:object,
+
+                startX:event.clientX,
+
+                startY:event.clientY,
+
+                originalWidth:
+                    object.width,
+
+                originalHeight:
+                    object.height
+            };
+
+            handle.setPointerCapture(
+                event.pointerId
+            );
+        }
+    );
+
+    box.addEventListener(
+        "pointermove",
+        function(event){
+
+            if(!interaction){
+                return;
+            }
+
+            if(
+                interaction.object !==
+                object
+            ){
+                return;
+            }
+
+            const rect =
+                canvas.getBoundingClientRect();
+
+            const scaleX =
+                canvas.width /
+                rect.width;
+
+            const scaleY =
+                canvas.height /
+                rect.height;
+
+            if(
+                interaction.type ===
+                "move"
+            ){
+
+                const dx =
+                    (
+                        event.clientX -
+                        interaction.startX
+                    ) *
+                    scaleX;
+
+                const dy =
+                    (
+                        event.clientY -
+                        interaction.startY
+                    ) *
+                    scaleY;
+
+                object.x =
+                    Math.max(
+                        0,
+                        Math.min(
+                            canvas.width -
+                            object.width,
+                            interaction.originalX +
+                            dx
+                        )
+                    );
+
+                object.y =
+                    Math.max(
+                        0,
+                        Math.min(
+                            canvas.height -
+                            object.height,
+                            interaction.originalY +
+                            dy
+                        )
+                    );
+            }
+
+            if(
+                interaction.type ===
+                "resize"
+            ){
+
+                const dx =
+                    (
+                        event.clientX -
+                        interaction.startX
+                    ) *
+                    scaleX;
+
+                const dy =
+                    (
+                        event.clientY -
+                        interaction.startY
+                    ) *
+                    scaleY;
+
+                object.width =
+                    Math.max(
+                        35,
+                        interaction.originalWidth +
+                        dx
+                    );
+
+                object.height =
+                    Math.max(
+                        25,
+                        interaction.originalHeight +
+                        dy
+                    );
+            }
+
+            updatePosition();
+            renderCanvas();
+        }
+    );
+
+    box.addEventListener(
+        "pointerup",
+        function(){
+
+            if(interaction){
+
+                interaction = null;
+            }
+        }
+    );
+
+    box.addEventListener(
+        "pointercancel",
+        function(){
+
+            interaction = null;
+        }
+    );
+
+    return box;
+}
+
+function renderTextLayer(){
+
+    clearLayer();
+
+    textObjects.forEach(
+        function(object){
+
+            createTextElement(
+                object
+            );
+        }
+    );
+
+    if(selectedObject){
+
+        const found =
+            textObjects.find(
+                function(object){
+                    return (
+                        object.id ===
+                        selectedObject.id
+                    );
+                }
+            );
+
+        selectedObject =
+            found || null;
+    }
+
+    if(selectedObject){
+
+        const selected =
+            selectedObject;
+
+        selectedObject = null;
+
+        selectObject(
+            selected
+        );
+    }
+}
+
+function findWordAtPoint(x,y){
+
+    for(
+        let i = 0;
+        i < ocrWords.length;
+        i++
+    ){
+
+        const word =
+            ocrWords[i];
+
+        if(
+            x >= word.x0 &&
+            x <= word.x1 &&
+            y >= word.y0 &&
+            y <= word.y1
+        ){
+            return word;
+        }
+    }
+
+    return null;
+}
+
+function loadPhoto(file){
+
+    const reader =
+        new FileReader();
+
+    reader.onload =
+        function(event){
+
+            const image =
+                new Image();
+
+            image.onload =
+                function(){
+
+                    originalImage =
+                        image;
+
+                    canvas.width =
+                        image.naturalWidth;
+
+                    canvas.height =
+                        image.naturalHeight;
+
+                    ctx.clearRect(
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    ctx.drawImage(
+                        image,
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    loaded = true;
+
+                    history = [];
+
+                    ocrWords = [];
+
+                    textObjects = [];
+
+                    selectedObject = null;
+
+                    clearLayer();
+
+                    emptyState.style.display =
+                        "none";
+
+                    canvasWrapper.style.display =
+                        "block";
+
+                    detectedInfo.style.display =
+                        "none";
+
+                    setStatus(
+                        "फोटो load हो गई: " +
+                        image.naturalWidth +
+                        " × " +
+                        image.naturalHeight +
+                        " px"
+                    );
+                };
+
+            image.onerror =
+                function(){
+
+                    setStatus(
+                        "फोटो load नहीं हो सकी।"
+                    );
+                };
+
+            image.src =
+                event.target.result;
+        };
+
+    reader.readAsDataURL(file);
+}
+
+galleryButton.addEventListener(
+    "click",
+    function(){
+
+        fileInput.click();
+    }
+);
+
+fileInput.addEventListener(
+    "change",
+    function(event){
+
+        const file =
+            event.target.files[0];
+
+        if(!file){
+            return;
+        }
+
+        if(
+            !file.type.startsWith(
+                "image/"
+            )
+        ){
+
+            setStatus(
+                "कृपया image file चुनें।"
+            );
+
+            return;
+        }
+
+        loadPhoto(file);
+    }
+);
+
+ocrButton.addEventListener(
+    "click",
+    async function(){
+
+        if(!loaded){
+
+            setStatus(
+                "पहले फोटो चुनें।"
+            );
+
+            return;
+        }
+
+        if(
+            typeof Tesseract ===
+            "undefined"
+        ){
+
+            setStatus(
+                "OCR library load नहीं हुई।"
+            );
+
+            return;
+        }
+
+        ocrButton.disabled =
+            true;
+
+        ocrButton.textContent =
+            "⏳ text detect हो रहा है...";
+
+        try{
+
+            const result =
+                await Tesseract.recognize(
+                    canvas,
+                    "eng",
+                    {
+                        logger:function(info){
+
+                            if(info.status){
+
+                                const percent =
+                                    info.progress
+                                    ? " " +
+                                      Math.round(
+                                          info.progress *
+                                          100
+                                      ) +
+                                      "%"
+                                    : "";
+
+                                setStatus(
+                                    "OCR: " +
+                                    info.status +
+                                    percent
+                                );
+                            }
+                        }
+                    }
+                );
+
+            ocrWords =
+                (result.data.words || [])
+                    .filter(
+                        function(word){
+
+                            return (
+                                word.text &&
+                                word.text.trim() &&
+                                word.confidence >= 20
+                            );
+                        }
+                    )
+                    .map(
+                        function(word){
+
+                            return {
+                                text:
+                                    word.text.trim(),
+
+                                confidence:
+                                    word.confidence,
+
+                                x0:
+                                    word.bbox.x0,
+
+                                y0:
+                                    word.bbox.y0,
+
+                                x1:
+                                    word.bbox.x1,
+
+                                y1:
+                                    word.bbox.y1
+                            };
+                        }
+                    );
+
+            detectedInfo.style.display =
+                "block";
+
+            detectedInfo.textContent =
+                ocrWords.length +
+                " text areas detect हुए। फोटो में किसी yellow/blue detected area पर touch करें।";
+
+            if(
+                ocrWords.length
+            ){
+
+                setStatus(
+                    ocrWords.length +
+                    " text areas मिल गए। अब text पर touch करें।"
+                );
+
+            }else{
+
+                setStatus(
+                    "कोई readable English text नहीं मिला।"
+                );
+            }
+
+        }catch(error){
+
+            console.error(error);
+
+            setStatus(
+                "OCR में समस्या आई।"
+            );
+        }
+
+        ocrButton.disabled =
+            false;
+
+        ocrButton.textContent =
+            "🔎 फोटो का text detect करें";
+    }
+);
+
+canvas.addEventListener(
+    "pointerdown",
+    function(event){
+
+        if(!loaded){
+            return;
+        }
+
+        const point =
+            getCanvasPoint(event);
+
+        const word =
+            findWordAtPoint(
+                point.x,
+                point.y
+            );
+
+        if(!word){
+
+            if(selectedObject){
+
+                selectedObject =
+                    null;
+
+                renderTextLayer();
+            }
+
+            return;
+        }
+
+        const existing =
+            textObjects.find(
+                function(object){
+
+                    return (
+                        Math.abs(
+                            object.x -
+                            word.x0
+                        ) < 5 &&
+                        Math.abs(
+                            object.y -
+                            word.y0
+                        ) < 5
+                    );
+                }
+            );
+
+        let object =
+            existing;
+
+        if(!object){
+
+            saveState();
+
+            object =
+                createObjectFromWord(
+                    word
+                );
+
+            object.applied =
+                false;
+
+            renderTextLayer();
+        }
+
+        selectObject(
+            object
+        );
+
+        setTimeout(
+            function(){
+
+                if(object.content){
+
+                    object.content.focus();
+
+                    const selection =
+                        window.getSelection();
+
+                    const range =
+                        document.createRange();
+
+                    range.selectNodeContents(
+                        object.content
+                    );
+
+                    selection.removeAllRanges();
+
+                    selection.addRange(
+                        range
+                    );
+                }
+
+            },
+            30
+        );
+
+        setStatus(
+            "अब text box के अंदर लिखें।"
+        );
+    }
+);
+
+normalButton.addEventListener(
+    "click",
+    function(){
+
+        fontWeight =
+            "normal";
+
+        normalButton.classList.add(
+            "active"
+        );
+
+        boldButton.classList.remove(
+            "active"
+        );
+
+        if(selectedObject){
+
+            selectedObject.fontWeight =
+                "normal";
+
+            selectedObject.applied =
+                true;
+
+            renderCanvas();
+
+            renderTextLayer();
+
+            selectObject(
+                selectedObject
+            );
+        }
+    }
+);
+
+boldButton.addEventListener(
+    "click",
+    function(){
+
+        fontWeight =
+            "bold";
+
+        boldButton.classList.add(
+            "active"
+        );
+
+        normalButton.classList.remove(
+            "active"
+        );
+
+        if(selectedObject){
+
+            selectedObject.fontWeight =
+                "bold";
+
+            selectedObject.applied =
+                true;
+
+            renderCanvas();
+
+            renderTextLayer();
+
+            selectObject(
+                selectedObject
+            );
+        }
+    }
+);
+
+textInput.addEventListener(
+    "input",
+    function(){
+
+        if(!selectedObject){
+            return;
+        }
+
+        selectedObject.text =
+            textInput.value;
+
+        selectedObject.applied =
+            true;
+
+        if(selectedObject.content){
+
+            selectedObject.content.textContent =
+                selectedObject.text;
+        }
+
+        renderCanvas();
+    }
+);
+
+fontSizeInput.addEventListener(
+    "input",
+    function(){
+
+        if(!selectedObject){
+            return;
+        }
+
+        selectedObject.fontSize =
+            Math.max(
+                5,
+                Number(
+                    fontSizeInput.value
+                ) || 40
+            );
+
+        selectedObject.applied =
+            true;
+
+        renderCanvas();
+        renderTextLayer();
+
+        selectObject(
+            selectedObject
+        );
+    }
+);
+
+textColorInput.addEventListener(
+    "input",
+    function(){
+
+        if(!selectedObject){
+            return;
+        }
+
+        selectedObject.color =
+            textColorInput.value;
+
+        selectedObject.applied =
+            true;
+
+        renderCanvas();
+        renderTextLayer();
+
+        selectObject(
+            selectedObject
+        );
+    }
+);
+
+applyButton.addEventListener(
+    "click",
+    function(){
+
+        if(!selectedObject){
+
+            setStatus(
+                "पहले किसी text box को select करें।"
+            );
+
+            return;
+        }
+
+        saveState();
+
+        selectedObject.text =
+            textInput.value;
+
+        selectedObject.fontSize =
+            Math.max(
+                5,
+                Number(
+                    fontSizeInput.value
+                ) || 40
+            );
+
+        selectedObject.color =
+            textColorInput.value;
+
+        selectedObject.fontWeight =
+            fontWeight;
+
+        selectedObject.applied =
+            true;
+
+        renderCanvas();
+        renderTextLayer();
+
+        selectObject(
+            selectedObject
+        );
+
+        setStatus(
+            "text successfully apply हो गया।"
+        );
+    }
+);
+
+deleteButton.addEventListener(
+    "click",
+    function(){
+
+        if(!selectedObject){
+
+            setStatus(
+                "पहले text box select करें।"
+            );
+
+            return;
+        }
+
+        saveState();
+
+        const id =
+            selectedObject.id;
+
+        textObjects =
+            textObjects.filter(
+                function(object){
+
+                    return object.id !== id;
+                }
+            );
+
+        selectedObject =
+            null;
+
+        renderCanvas();
+
+        renderTextLayer();
+
+        setStatus(
+            "selected text box delete हो गया।"
+        );
+    }
+);
+
+undoButton.addEventListener(
+    "click",
+    function(){
+
+        restoreState();
+    }
+);
+
+resetButton.addEventListener(
+    "click",
+    function(){
+
+        if(!loaded){
+            return;
+        }
+
+        saveState();
+
+        textObjects = [];
+
+        selectedObject = null;
+
+        ocrWords = [];
+
+        renderCanvas();
+
+        renderTextLayer();
+
+        detectedInfo.style.display =
+            "none";
+
+        setStatus(
+            "सभी text edits हटाकर original photo वापस आ गई।"
+        );
+    }
+);
+
+downloadButton.addEventListener(
+    "click",
+    function(){
+
+        if(!loaded){
+
+            setStatus(
+                "पहले फोटो चुनें।"
+            );
+
+            return;
+        }
+
+        selectedObject =
+            null;
+
+        renderCanvas();
+
+        const link =
+            document.createElement("a");
+
+        canvas.toBlob(
+            function(blob){
+
+                if(!blob){
+
+                    setStatus(
+                        "image तैयार नहीं हो सकी।"
+                    );
+
+                    return;
+                }
+
+                const url =
+                    URL.createObjectURL(
+                        blob
+                    );
+
+                link.href =
+                    url;
+
+                link.download =
+                    "edited-photo.png";
+
+                document.body.appendChild(
+                    link
+                );
+
+                link.click();
+
+                document.body.removeChild(
+                    link
+                );
+
+                setTimeout(
+                    function(){
+
+                        URL.revokeObjectURL(
+                            url
+                        );
+
+                    },
+                    1000
+                );
+
+                renderTextLayer();
+
+                setStatus(
+                    "edited photo original resolution में तैयार हो गई।"
+                );
+            },
+            "image/png",
+            1
+        );
+    }
+);
+
+window.addEventListener(
+    "resize",
+    function(){
+
+        if(
+            loaded &&
+            selectedObject
+        ){
+
+            renderTextLayer();
+
+            selectObject(
+                selectedObject
+            );
+        }
+    }
+);
 </script>
 
 </body>

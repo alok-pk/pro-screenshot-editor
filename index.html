@@ -1,2576 +1,1120 @@
-<!doctype html>
-<html lang="hi">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#0f172a">
-
-<title>photo text eraser & in-place editor</title>
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bubble Shooter — Starlight</title>
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    -webkit-tap-highlight-color:transparent;
-}
+  :root{
+    --ink:#0a0e1f;
+    --ink2:#111633;
+    --gold:#ffd27a;
+    --gold2:#ffb347;
+    --glow:#7dd8ff;
+    --panel:#141a3a;
+    --panel-line:#2a3466;
+    --text:#eef2ff;
+    --text-dim:#9aa3cf;
+    --danger:#ff5d7a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  html,body{
+    margin:0;padding:0;height:100%;overflow:hidden;
+    background:var(--ink);
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    color:var(--text);
+    touch-action:none;
+  }
+  #stage{
+    position:relative;
+    width:100%;height:100%;
+    max-width:520px;
+    margin:0 auto;
+    background:linear-gradient(180deg,#050714 0%,#0a0e2a 40%,#141a3f 75%,#1b1440 100%);
+    overflow:hidden;
+  }
+  canvas{position:absolute;top:0;left:0;display:block;}
+  #uiCanvas{pointer-events:none;}
 
-html,
-body{
-    width:100%;
-    min-height:100%;
-    background:#0f172a;
-    color:#fff;
-    font-family:Arial,Helvetica,sans-serif;
-}
-
-body{
-    padding:10px;
-}
-
-.app{
-    width:100%;
-    max-width:1150px;
-    margin:auto;
-}
-
-.header{
-    text-align:center;
-    padding:8px 0 15px;
-}
-
-.header h1{
-    font-size:clamp(22px,5vw,36px);
-    font-weight:900;
-}
-
-.header p{
-    margin-top:7px;
-    color:#94a3b8;
-    font-size:13px;
-}
-
-.file-input{
-    display:none;
-}
-
-.gallery-button{
-    width:100%;
-    min-height:62px;
-    border:0;
-    border-radius:17px;
-    background:linear-gradient(135deg,#2563eb,#7c3aed);
-    color:#fff;
-    font-size:18px;
-    font-weight:900;
-    cursor:pointer;
-    box-shadow:0 10px 30px rgba(37,99,235,.25);
-}
-
-.gallery-button:active{
-    transform:scale(.98);
-}
-
-.main-layout{
-    display:grid;
-    grid-template-columns:300px minmax(0,1fr);
-    gap:15px;
-    margin-top:15px;
-}
-
-.panel{
-    background:#111c31;
-    border:1px solid #263650;
-    border-radius:18px;
-    padding:15px;
-}
-
-.panel-title{
-    font-size:17px;
-    font-weight:900;
-    margin-bottom:15px;
-}
-
-.control{
-    margin-bottom:14px;
-}
-
-.control label{
-    display:block;
-    color:#cbd5e1;
-    font-size:12px;
-    font-weight:800;
-    margin-bottom:7px;
-}
-
-.text-input,
-.number-input{
-    width:100%;
-    height:44px;
-    border:1px solid #334155;
-    border-radius:10px;
-    background:#0b1324;
-    color:#fff;
-    outline:none;
-    padding:0 12px;
+  /* ---------- Header ---------- */
+  #header{
+    position:absolute;top:0;left:0;right:0;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:12px 14px 0 14px;
+    z-index:20;
+  }
+  .pill{
+    display:flex;align-items:center;gap:6px;
+    background:linear-gradient(180deg,#1b234f,#101534);
+    border:1px solid var(--panel-line);
+    border-radius:22px;
+    padding:6px 12px 6px 6px;
+    box-shadow:0 3px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .pill .icon-circ{
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
     font-size:15px;
-}
+    box-shadow:inset 0 -2px 3px rgba(0,0,0,.25), inset 0 2px 2px rgba(255,255,255,.3);
+  }
+  .pill .val{font-weight:800;font-size:14px;letter-spacing:.3px;min-width:14px;text-align:left;}
+  #starPill .icon-circ{background:radial-gradient(circle at 35% 30%,#fff6c4,#ffd23f 55%,#e08a00);}
+  #trophyPill .icon-circ{background:radial-gradient(circle at 35% 30%,#c9f4ff,#59c9ff 55%,#1173c9);}
 
-.text-input:focus,
-.number-input:focus{
-    border-color:#6366f1;
-}
+  #homeBtn,#soundBtn{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(180deg,#1b234f,#0d1130);
+    border:1px solid var(--panel-line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;cursor:pointer;
+    box-shadow:0 3px 0 rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+    pointer-events:all;
+    transition:transform .12s ease;
+  }
+  #homeBtn:active,#soundBtn:active{transform:scale(.9);}
+  #headerCenter{display:flex;gap:8px;pointer-events:all;}
 
-.color-input{
-    width:100%;
-    height:44px;
-    border:1px solid #334155;
-    border-radius:10px;
-    background:#0b1324;
-    padding:3px;
-}
+  /* ---------- Stage badge bottom-left ---------- */
+  #stageBadgeWrap{
+    position:absolute;left:14px;bottom:16px;z-index:20;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .stageBadge{
+    padding:6px 14px;border-radius:14px;
+    font-size:12px;font-weight:800;letter-spacing:.4px;
+    background:linear-gradient(180deg,#232c5c,#141a3a);
+    border:1px solid var(--panel-line);
+    color:var(--text-dim);
+    box-shadow:0 2px 0 rgba(0,0,0,.35);
+  }
+  .stageBadge.active{
+    color:#3a2b00;
+    background:linear-gradient(180deg,var(--gold),var(--gold2));
+    box-shadow:0 0 14px rgba(255,196,90,.7), 0 2px 0 rgba(0,0,0,.35);
+  }
 
-.color-input input{
-    width:100%;
-    height:100%;
-    border:0;
-    padding:0;
-    background:transparent;
-}
-
-.grid-2{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:7px;
-}
-
-.tool-button{
-    height:43px;
-    border:1px solid #334155;
-    border-radius:10px;
-    background:#18243a;
-    color:#fff;
-    font-weight:800;
-    cursor:pointer;
-}
-
-.tool-button.active{
-    background:#4f46e5;
-    border-color:#818cf8;
-}
-
-.action-row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:7px;
-}
-
-.action-button{
-    height:43px;
-    border:0;
-    border-radius:10px;
-    background:#1e293b;
-    color:#fff;
-    font-weight:800;
-    cursor:pointer;
-}
-
-.ocr-button{
-    width:100%;
-    min-height:48px;
-    border:1px solid #334155;
-    border-radius:11px;
-    background:#172554;
-    color:#bfdbfe;
-    font-weight:900;
-    cursor:pointer;
-}
-
-.ocr-button:disabled{
-    opacity:.55;
-}
-
-.delete-button{
-    width:100%;
-    height:43px;
-    border:1px solid #7f1d1d;
-    border-radius:10px;
-    background:#450a0a;
-    color:#fecaca;
-    font-weight:900;
-    cursor:pointer;
-}
-
-.status{
-    min-height:20px;
-    margin-top:9px;
-    color:#94a3b8;
-    font-size:12px;
-    line-height:1.5;
-}
-
-.workspace{
-    min-width:0;
-    background:#08101f;
-    border:1px solid #263650;
-    border-radius:18px;
-    padding:10px;
-}
-
-.canvas-area{
-    width:100%;
-    min-height:450px;
-    overflow:hidden;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    border-radius:12px;
-    background:
-        linear-gradient(45deg,#172033 25%,transparent 25%),
-        linear-gradient(-45deg,#172033 25%,transparent 25%),
-        linear-gradient(45deg,transparent 75%,#172033 75%),
-        linear-gradient(-45deg,transparent 75%,#172033 75%);
-    background-size:20px 20px;
-    background-position:0 0,0 10px,10px -10px,-10px 0;
-}
-
-.canvas-wrapper{
-    position:relative;
-    display:none;
-    max-width:100%;
-    max-height:calc(100vh - 180px);
-    line-height:0;
-}
-
-#photoCanvas{
-    display:block;
-    width:auto;
-    height:auto;
-    max-width:100%;
-    max-height:calc(100vh - 180px);
-    touch-action:none;
-    user-select:none;
-    -webkit-user-select:none;
-}
-
-#textLayer{
-    position:absolute;
-    inset:0;
-    pointer-events:none;
-}
-
-.text-box{
-    position:absolute;
-    min-width:35px;
-    min-height:25px;
-    border:2px solid #60a5fa;
-    background:rgba(15,23,42,.04);
-    pointer-events:auto;
-    cursor:move;
-    line-height:normal;
-    touch-action:none;
-    user-select:none;
-    -webkit-user-select:none;
-}
-
-.text-box.selected{
-    border-color:#facc15;
-    box-shadow:0 0 0 2px rgba(250,204,21,.15);
-}
-
-.text-content{
-    width:100%;
-    height:100%;
-    outline:none;
-    border:0;
-    background:transparent;
-    color:#fff;
-    padding:3px 5px;
-    overflow:hidden;
-    white-space:pre-wrap;
-    word-break:break-word;
-    cursor:text;
-    line-height:1.05;
-    user-select:text;
-    -webkit-user-select:text;
-}
-
-.resize-handle{
-    position:absolute;
-    right:-7px;
-    bottom:-7px;
-    width:15px;
-    height:15px;
-    border-radius:50%;
-    background:#facc15;
-    border:2px solid #0f172a;
-    cursor:nwse-resize;
-    touch-action:none;
-}
-
-.box-label{
-    position:absolute;
-    left:-2px;
-    top:-25px;
-    padding:4px 7px;
-    border-radius:6px 6px 0 0;
-    background:#facc15;
-    color:#111827;
-    font-size:10px;
-    font-weight:900;
-    line-height:16px;
-    white-space:nowrap;
-    display:none;
-}
-
-.text-box.selected .box-label{
-    display:block;
-}
-
-.empty{
-    min-height:420px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+  /* ---------- Overlays ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:50;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 30%, rgba(30,20,70,.55), rgba(3,4,14,.92));
+    backdrop-filter:blur(2px);
     text-align:center;
-    padding:30px;
-    color:#64748b;
-}
+    padding:20px;
+  }
+  .hidden{display:none !important;}
 
-.empty-icon{
-    font-size:55px;
-    margin-bottom:12px;
-}
+  .titleWrap{margin-bottom:10px;}
+  .gameTitle{
+    font-size:40px;font-weight:900;letter-spacing:2px;
+    background:linear-gradient(180deg,#fff,#bcd0ff 55%,#7ea6ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 30px rgba(120,160,255,.5);
+    margin:0;
+    line-height:1.05;
+  }
+  .gameTitle .accent{
+    background:linear-gradient(180deg,var(--gold),var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    display:block;
+    font-size:46px;
+    text-shadow:0 0 30px rgba(255,180,80,.6);
+  }
+  .subtitle{color:var(--text-dim);font-size:13px;margin-top:6px;letter-spacing:.5px;}
 
-.download-button{
-    width:100%;
-    min-height:62px;
-    margin-top:15px;
-    border:0;
-    border-radius:17px;
-    background:linear-gradient(135deg,#16a34a,#059669);
-    color:#fff;
-    font-size:18px;
-    font-weight:900;
+  .trophyRow{
+    margin:18px 0 22px 0;
+    display:flex;align-items:center;gap:8px;
+    background:rgba(20,26,58,.7);
+    border:1px solid var(--panel-line);
+    padding:8px 18px;border-radius:20px;
+  }
+  .trophyRow .icon-circ{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c9f4ff,#59c9ff 55%,#1173c9);display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .trophyRow span{font-weight:800;font-size:15px;}
+
+  .playBtn{
+    width:96px;height:96px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#8affc0,#22c281 55%,#0d8a56);
+    border:4px solid rgba(255,255,255,.25);
+    box-shadow:0 8px 0 rgba(0,80,40,.6), 0 0 40px rgba(60,255,150,.35);
+    display:flex;align-items:center;justify-content:center;
     cursor:pointer;
-}
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  .playBtn:active{transform:translateY(4px);box-shadow:0 4px 0 rgba(0,80,40,.6);}
+  .playBtn::after{
+    content:'';
+    width:0;height:0;
+    border-top:18px solid transparent;
+    border-bottom:18px solid transparent;
+    border-left:28px solid #fff;
+    margin-left:8px;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.06);}
+  }
 
-.download-button:active{
-    transform:scale(.98);
-}
+  .ghostBtn{
+    margin-top:16px;
+    padding:10px 22px;border-radius:20px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--panel-line);
+    color:var(--text-dim);font-size:13px;font-weight:700;
+    cursor:pointer;
+  }
 
-.help{
-    margin-top:12px;
-    padding:12px;
-    border-radius:11px;
-    background:#0b1324;
-    border:1px solid #1e293b;
-    color:#94a3b8;
-    font-size:12px;
-    line-height:1.65;
-}
+  /* Stage clear banner */
+  #stageBanner{
+    position:absolute;inset:0;z-index:60;
+    display:flex;align-items:center;justify-content:center;
+    pointer-events:none;
+  }
+  #stageBanner .bannerCard{
+    position:relative;
+    padding:26px 46px;
+    border-radius:16px;
+    background:linear-gradient(180deg,#241a52,#140e33);
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 6px rgba(255,196,90,.12), 0 0 60px rgba(255,196,90,.45);
+    transform:scale(.4) rotate(-6deg);
+    opacity:0;
+    text-align:center;
+  }
+  #stageBanner.show .bannerCard{
+    animation:bannerIn .55s cubic-bezier(.2,1.4,.4,1) forwards;
+  }
+  #stageBanner.hideAnim .bannerCard{
+    animation:bannerOut .4s ease-in forwards;
+  }
+  @keyframes bannerIn{
+    0%{transform:scale(.3) rotate(-8deg);opacity:0;}
+    60%{transform:scale(1.12) rotate(2deg);opacity:1;}
+    100%{transform:scale(1) rotate(0);opacity:1;}
+  }
+  @keyframes bannerOut{
+    to{transform:scale(.5) rotate(6deg);opacity:0;}
+  }
+  #stageBanner .bannerTitle{
+    font-size:30px;font-weight:900;letter-spacing:1px;
+    background:linear-gradient(180deg,#fff,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    margin:0;
+  }
+  #stageBanner .bannerSub{color:var(--text-dim);font-size:12px;margin-top:6px;letter-spacing:1px;}
+  #stageBanner .bannerBonus{color:var(--gold);font-weight:800;margin-top:10px;font-size:15px;}
 
-.detected-info{
-    margin-top:10px;
-    padding:10px;
-    background:#0b1324;
-    border-radius:10px;
-    border:1px solid #1e293b;
-    color:#94a3b8;
-    font-size:11px;
-    display:none;
-}
+  /* Game over */
+  #gameOverPanel .gameTitle{font-size:30px;}
+  #gameOverPanel .gameTitle .accent{font-size:30px;}
 
-@media(max-width:800px){
+  #finalScoreRow{display:flex;gap:18px;margin:14px 0;}
+  .scoreBox{
+    background:rgba(20,26,58,.7);border:1px solid var(--panel-line);
+    border-radius:12px;padding:10px 18px;min-width:90px;
+  }
+  .scoreBox .lbl{font-size:10px;color:var(--text-dim);letter-spacing:1px;}
+  .scoreBox .num{font-size:20px;font-weight:900;margin-top:2px;}
 
-    .main-layout{
-        display:flex;
-        flex-direction:column;
-    }
-
-    .workspace{
-        order:1;
-    }
-
-    .panel{
-        order:2;
-    }
-
-    .canvas-area{
-        min-height:330px;
-    }
-
-    #photoCanvas{
-        max-height:65vh;
-    }
-
-    .canvas-wrapper{
-        max-height:65vh;
-    }
-}
-
-@media(max-width:480px){
-
-    body{
-        padding:8px;
-    }
-
-    .gallery-button{
-        font-size:17px;
-        min-height:59px;
-    }
-
-    .canvas-area{
-        min-height:300px;
-    }
-
-    .panel{
-        padding:12px;
-    }
-}
+  #comboLabel{
+    position:absolute;
+    font-weight:900;font-size:14px;
+    color:var(--gold);
+    text-shadow:0 0 10px rgba(255,190,80,.8);
+    pointer-events:none;z-index:40;
+    opacity:0;
+  }
 </style>
 </head>
-
 <body>
-
-<div class="app">
-
-    <header class="header">
-        <h1>photo text eraser & in-place editor</h1>
-        <p>text को select करें, edit करें, drag करें और resize करें</p>
-    </header>
-
-    <input
-        id="fileInput"
-        class="file-input"
-        type="file"
-        accept="image/*"
-    >
-
-    <button
-        id="galleryButton"
-        class="gallery-button"
-    >
-        🖼️ गैलरी से फोटो चुनें
-    </button>
-
-    <div class="main-layout">
-
-        <aside class="panel">
-
-            <div class="panel-title">
-                ✏️ text editor
-            </div>
-
-            <div class="control">
-
-                <label>
-                    selected text / नया prompt
-                </label>
-
-                <input
-                    id="textInput"
-                    class="text-input"
-                    type="text"
-                    placeholder="text select करके यहाँ edit करें"
-                    autocomplete="off"
-                >
-
-            </div>
-
-            <div class="control">
-
-                <label>
-                    font size
-                </label>
-
-                <input
-                    id="fontSize"
-                    class="number-input"
-                    type="number"
-                    min="5"
-                    max="500"
-                    value="40"
-                >
-
-            </div>
-
-            <div class="control">
-
-                <label>
-                    font style
-                </label>
-
-                <div class="grid-2">
-
-                    <button
-                        id="normalButton"
-                        class="tool-button active"
-                    >
-                        normal
-                    </button>
-
-                    <button
-                        id="boldButton"
-                        class="tool-button"
-                    >
-                        bold
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div class="control">
-
-                <label>
-                    text color
-                </label>
-
-                <div class="color-input">
-                    <input
-                        id="textColor"
-                        type="color"
-                        value="#ffffff"
-                    >
-                </div>
-
-            </div>
-
-            <div class="control">
-
-                <div class="grid-2">
-
-                    <button
-                        id="applyButton"
-                        class="tool-button active"
-                    >
-                        ✅ apply
-                    </button>
-
-                    <button
-                        id="deleteButton"
-                        class="delete-button"
-                    >
-                        🗑️ delete
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div class="control">
-
-                <button
-                    id="ocrButton"
-                    class="ocr-button"
-                >
-                    🔎 फोटो का text detect करें
-                </button>
-
-            </div>
-
-            <div class="control">
-
-                <div class="action-row">
-
-                    <button
-                        id="undoButton"
-                        class="action-button"
-                    >
-                        ↩️ undo
-                    </button>
-
-                    <button
-                        id="resetButton"
-                        class="action-button"
-                    >
-                        🔄 reset
-                    </button>
-
-                </div>
-
-            </div>
-
-            <div
-                id="detectedInfo"
-                class="detected-info"
-            ></div>
-
-            <div
-                id="status"
-                class="status"
-            >
-                पहले फोटो चुनें।
-            </div>
-
-            <div class="help">
-
-                <b>कैसे काम करेगा:</b><br><br>
-
-                <b>1.</b> फोटो upload करें।<br>
-
-                <b>2.</b> “फोटो का text detect करें” दबाएँ।<br>
-
-                <b>3.</b> detected text पर touch करें।<br>
-
-                <b>4.</b> text के चारों तरफ yellow editable box आएगा।<br>
-
-                <b>5.</b> box के अंदर text बदलें।<br>
-
-                <b>6.</b> box को drag करके जगह बदलें।<br>
-
-                <b>7.</b> yellow corner को drag करके size बदलें।<br>
-
-                <b>8.</b> Apply दबाकर बदलाव save करें।<br><br>
-
-                <b>ध्यान दें:</b> पुराने text को हटाने के लिए surrounding pixels से smart background patch बनाया जाता है। बहुत complex background में perfect AI inpainting की guarantee नहीं है।
-            </div>
-
-        </aside>
-
-        <main class="workspace">
-
-            <div
-                id="canvasArea"
-                class="canvas-area"
-            >
-
-                <div
-                    id="emptyState"
-                    class="empty"
-                >
-                    <div>
-
-                        <div class="empty-icon">
-                            🖼️
-                        </div>
-
-                        <h3>
-                            आपकी फोटो यहाँ आएगी
-                        </h3>
-
-                        <p style="margin-top:8px">
-                            कोई automatic zoom नहीं है।
-                        </p>
-
-                    </div>
-                </div>
-
-                <div
-                    id="canvasWrapper"
-                    class="canvas-wrapper"
-                >
-
-                    <canvas
-                        id="photoCanvas"
-                    ></canvas>
-
-                    <div
-                        id="textLayer"
-                    ></div>
-
-                </div>
-
-            </div>
-
-        </main>
-
+<div id="stage">
+  <canvas id="bgCanvas"></canvas>
+  <canvas id="gameCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Header -->
+  <div id="header">
+    <button id="homeBtn" title="Home">🏠</button>
+    <div id="headerCenter">
+      <div class="pill" id="starPill"><span class="icon-circ">⭐</span><span class="val" id="starVal">0</span></div>
+      <div class="pill" id="trophyPill"><span class="icon-circ">🏆</span><span class="val" id="trophyVal">0</span></div>
     </div>
+    <button id="soundBtn" title="Sound">🔊</button>
+  </div>
 
-    <button
-        id="downloadButton"
-        class="download-button"
-    >
-        💾 Edited Photo डाउनलोड करें
-    </button>
+  <!-- Stage badges -->
+  <div id="stageBadgeWrap"></div>
 
+  <!-- Stage clear banner -->
+  <div id="stageBanner">
+    <div class="bannerCard">
+      <p class="bannerTitle" id="bannerTitle">STAGE 1</p>
+      <p class="bannerSub" id="bannerSub">GET READY</p>
+      <p class="bannerBonus hidden" id="bannerBonus"></p>
+    </div>
+  </div>
+
+  <!-- Start screen -->
+  <div id="startScreen" class="overlay">
+    <div class="titleWrap">
+      <h1 class="gameTitle">BUBBLE<span class="accent">SHOOTER</span></h1>
+      <div class="subtitle">✦ STARLIGHT EDITION ✦</div>
+    </div>
+    <div class="trophyRow"><span class="icon-circ">🏆</span><span id="startHighScore">Best: 0</span></div>
+    <div class="playBtn" id="playBtn"></div>
+    <div class="subtitle" style="margin-top:18px;">Aim &amp; tap / drag to shoot</div>
+  </div>
+
+  <!-- Game over -->
+  <div id="gameOverPanel" class="overlay hidden">
+    <h1 class="gameTitle">GAME <span class="accent">OVER</span></h1>
+    <div id="finalScoreRow">
+      <div class="scoreBox"><div class="lbl">SCORE</div><div class="num" id="finalScore">0</div></div>
+      <div class="scoreBox"><div class="lbl">BEST</div><div class="num" id="finalBest">0</div></div>
+    </div>
+    <div class="playBtn" id="retryBtn"></div>
+    <div class="ghostBtn" id="homeBtn2">Main Menu</div>
+  </div>
 </div>
 
 <script>
+(function(){
 "use strict";
 
-const fileInput =
-    document.getElementById("fileInput");
+/* ============================================================
+   SETUP / CANVAS
+============================================================ */
+const stageEl = document.getElementById('stage');
+const bgCanvas = document.getElementById('bgCanvas');
+const gameCanvas = document.getElementById('gameCanvas');
+const fxCanvas = document.getElementById('fxCanvas');
+const bgCtx = bgCanvas.getContext('2d');
+const ctx = gameCanvas.getContext('2d');
+const fxCtx = fxCanvas.getContext('2d');
 
-const galleryButton =
-    document.getElementById("galleryButton");
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2.5);
 
-const canvas =
-    document.getElementById("photoCanvas");
+function resize(){
+  const rect = stageEl.getBoundingClientRect();
+  W = rect.width; H = rect.height;
+  [bgCanvas, gameCanvas, fxCanvas].forEach(c=>{
+    c.width = W * DPR; c.height = H * DPR;
+    c.style.width = W+'px'; c.style.height = H+'px';
+  });
+  bgCtx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  fxCtx.setTransform(DPR,0,0,DPR,0,0);
+  computeGridMetrics();
+  drawBackground();
+}
+window.addEventListener('resize', resize);
 
-const ctx =
-    canvas.getContext("2d", {
-        willReadFrequently:true
+/* ============================================================
+   AUDIO (Web Audio API — fully synthesized, no assets)
+============================================================ */
+let actx = null;
+let soundOn = true;
+function ensureAudio(){
+  if(!actx){
+    try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+  }
+  if(actx && actx.state === 'suspended') actx.resume();
+}
+function beep({freq=440, type='sine', dur=0.15, vol=0.2, slideTo=null, delay=0}){
+  if(!soundOn || !actx) return;
+  const t0 = actx.currentTime + delay;
+  const osc = actx.createOscillator();
+  const gain = actx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if(slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo), t0+dur);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol, t0+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  osc.connect(gain); gain.connect(actx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.02);
+}
+function sfxShoot(){ beep({freq:520,type:'triangle',dur:0.11,vol:0.18,slideTo:880}); }
+function sfxBounce(){ beep({freq:300,type:'sine',dur:0.08,vol:0.12,slideTo:220}); }
+function sfxAttach(){ beep({freq:200,type:'square',dur:0.06,vol:0.08,slideTo:150}); }
+function sfxPop(comboIndex){
+  const base = 440 + comboIndex*70;
+  beep({freq:base,type:'sine',dur:0.16,vol:0.22,slideTo:base*1.9});
+  beep({freq:base*1.5,type:'triangle',dur:0.12,vol:0.12,slideTo:base*2.2,delay:0.02});
+}
+function sfxFall(){ beep({freq:180,type:'sine',dur:0.2,vol:0.1,slideTo:60}); }
+function sfxVictory(){
+  const notes=[523.25,659.25,783.99,1046.5];
+  notes.forEach((f,i)=> beep({freq:f,type:'triangle',dur:0.28,vol:0.22,delay:i*0.12}) );
+}
+function sfxGameOver(){
+  [400,320,240,160].forEach((f,i)=> beep({freq:f,type:'sawtooth',dur:0.3,vol:0.15,delay:i*0.11}) );
+}
+
+/* ============================================================
+   PALETTE / COLORS
+============================================================ */
+const COLORS = [
+  {id:0, name:'ruby',   c1:'#ff8aa0', c2:'#ff3a63', c3:'#a30030'},
+  {id:1, name:'amber',  c1:'#ffe08a', c2:'#ffb833', c3:'#a56600'},
+  {id:2, name:'lime',   c1:'#c3ff8a', c2:'#7ee83a', c3:'#3f8a00'},
+  {id:3, name:'sky',    c1:'#9fe8ff', c2:'#3ec3ff', c3:'#0068a3'},
+  {id:4, name:'violet', c1:'#e0b3ff', c2:'#b45bff', c3:'#5c0ba3'},
+  {id:5, name:'peach',  c1:'#ffd0b3', c2:'#ff9a52', c3:'#a34e00'},
+];
+
+/* ============================================================
+   GRID METRICS (hex packed)
+============================================================ */
+const COLS = 8; // even rows have COLS columns, odd rows have COLS-1
+let R = 20;           // bubble radius
+let gridTop = 70;
+let gridLeft = 0;
+let vertSpacing = 0;
+let horizSpacing = 0;
+let MAX_ROWS = 13;
+let DANGER_ROW = 11; // if bubbles reach this row -> game over
+
+function computeGridMetrics(){
+  R = W / (COLS*2);
+  horizSpacing = R*2;
+  vertSpacing = R*Math.sqrt(3);
+  gridLeft = (W - COLS*horizSpacing)/2 + R;
+  gridTop = 78;
+  shooterY = H - 92;
+  shooterX = W/2;
+}
+
+function cellToXY(row,col){
+  const x = gridLeft + col*horizSpacing + (row%2===1 ? horizSpacing/2 : 0);
+  const y = gridTop + row*vertSpacing;
+  return {x,y};
+}
+function colsInRow(row){ return row%2===1 ? COLS-1 : COLS; }
+
+function neighbors(row,col){
+  const odd = row%2===1;
+  const list = odd ? [
+    [row,col-1],[row,col+1],
+    [row-1,col],[row-1,col+1],
+    [row+1,col],[row+1,col+1]
+  ] : [
+    [row,col-1],[row,col+1],
+    [row-1,col-1],[row-1,col],
+    [row+1,col-1],[row+1,col]
+  ];
+  return list.filter(([r,c])=> r>=0 && c>=0 && c<colsInRow(r));
+}
+
+/* ============================================================
+   GAME STATE
+============================================================ */
+let grid = {}; // key "r,c" -> colorId
+function key(r,c){ return r+','+c; }
+
+let score = 0;
+let highScore = parseInt(localStorage.getItem('bs_highscore')||'0',10);
+let stage = 1;
+let state = 'start'; // start | aiming | shooting | resolving | stageClear | gameover
+let shooterX=0, shooterY=0;
+let currentColor = 0, nextColor = 0;
+let aimAngle = -Math.PI/2;
+let moving = null; // {x,y,vx,vy,color}
+const SPEED = 780; // px/sec
+let shotsSinceRefill = 0;
+let particles = [];
+let floatTexts = [];
+let comboCount = 0;
+let rowsPushed = 0; // ceiling pressure counter (adds new row periodically)
+
+function saveHigh(){
+  if(score>highScore){ highScore=score; localStorage.setItem('bs_highscore', String(highScore)); }
+}
+
+/* Build a stage layout */
+function buildStage(n){
+  grid = {};
+  const rows = Math.min(4 + n, 8);
+  const numColors = Math.min(3 + Math.floor((n-1)/1), COLORS.length);
+  for(let r=0;r<rows;r++){
+    const cc = colsInRow(r);
+    for(let c=0;c<cc;c++){
+      // leave small random gaps deeper in for variety after stage 2
+      if(n>1 && Math.random()<0.06 && r>1) continue;
+      grid[key(r,c)] = Math.floor(Math.random()*numColors);
+    }
+  }
+  rowsPushed = 0;
+  pickNextColors();
+}
+
+function activeColorSet(){
+  const set = new Set();
+  Object.values(grid).forEach(v=>set.add(v));
+  return set.size ? [...set] : [0,1,2];
+}
+function pickNextColors(){
+  const set = activeColorSet();
+  currentColor = set[Math.floor(Math.random()*set.length)];
+  nextColor = set[Math.floor(Math.random()*set.length)];
+}
+
+/* ============================================================
+   BACKGROUND (stars + drifting particles + forest silhouette)
+============================================================ */
+let stars = [];
+function initStars(){
+  stars = [];
+  const count = 70;
+  for(let i=0;i<count;i++){
+    stars.push({
+      x: Math.random()*W, y: Math.random()*H*0.75,
+      r: Math.random()*1.6+0.4,
+      phase: Math.random()*Math.PI*2,
+      speed: 0.5+Math.random()*1.2
     });
+  }
+}
+let bgTime = 0;
+function drawBackground(){
+  bgCtx.clearRect(0,0,W,H);
+  // sky gradient already via CSS; add subtle glow
+  const grad = bgCtx.createRadialGradient(W*0.5,H*0.15,10,W*0.5,H*0.15,W*0.9);
+  grad.addColorStop(0,'rgba(80,70,160,0.35)');
+  grad.addColorStop(1,'rgba(80,70,160,0)');
+  bgCtx.fillStyle = grad;
+  bgCtx.fillRect(0,0,W,H);
 
-const canvasWrapper =
-    document.getElementById("canvasWrapper");
+  stars.forEach(s=>{
+    const tw = 0.5 + 0.5*Math.sin(bgTime*s.speed + s.phase);
+    bgCtx.globalAlpha = 0.25 + tw*0.7;
+    bgCtx.fillStyle = '#ffffff';
+    bgCtx.beginPath();
+    bgCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    bgCtx.fill();
+  });
+  bgCtx.globalAlpha = 1;
 
-const textLayer =
-    document.getElementById("textLayer");
-
-const emptyState =
-    document.getElementById("emptyState");
-
-const textInput =
-    document.getElementById("textInput");
-
-const fontSizeInput =
-    document.getElementById("fontSize");
-
-const textColorInput =
-    document.getElementById("textColor");
-
-const normalButton =
-    document.getElementById("normalButton");
-
-const boldButton =
-    document.getElementById("boldButton");
-
-const applyButton =
-    document.getElementById("applyButton");
-
-const deleteButton =
-    document.getElementById("deleteButton");
-
-const ocrButton =
-    document.getElementById("ocrButton");
-
-const undoButton =
-    document.getElementById("undoButton");
-
-const resetButton =
-    document.getElementById("resetButton");
-
-const downloadButton =
-    document.getElementById("downloadButton");
-
-const statusBox =
-    document.getElementById("status");
-
-const detectedInfo =
-    document.getElementById("detectedInfo");
-
-let loaded = false;
-
-let originalImage = null;
-
-let ocrWords = [];
-
-let textObjects = [];
-
-let selectedObject = null;
-
-let fontWeight = "normal";
-
-let history = [];
-
-let interaction = null;
-
-let objectId = 1;
-
-function setStatus(message){
-    statusBox.textContent = message;
+  // forest silhouette bottom
+  bgCtx.fillStyle = 'rgba(6,8,20,0.9)';
+  bgCtx.beginPath();
+  bgCtx.moveTo(0,H);
+  const treeCount = 9;
+  for(let i=0;i<=treeCount;i++){
+    const x = i*(W/treeCount);
+    const peak = H - 26 - Math.abs(Math.sin(i*2.1))*30 - (i%3===0?18:0);
+    bgCtx.lineTo(x, peak);
+    bgCtx.lineTo(x+(W/treeCount)/2, peak+14);
+  }
+  bgCtx.lineTo(W,H);
+  bgCtx.closePath();
+  bgCtx.fill();
 }
 
-function saveState(){
+/* ============================================================
+   INPUT HANDLING (aim + shoot)
+============================================================ */
+let pointerActive = false;
 
-    try{
-
-        const state = {
-            objects:textObjects.map(function(obj){
-                return {
-                    id:obj.id,
-                    x:obj.x,
-                    y:obj.y,
-                    width:obj.width,
-                    height:obj.height,
-                    text:obj.text,
-                    fontSize:obj.fontSize,
-                    fontWeight:obj.fontWeight,
-                    color:obj.color,
-                    originalText:obj.originalText
-                };
-            })
-        };
-
-        history.push(
-            JSON.stringify(state)
-        );
-
-        if(history.length > 25){
-            history.shift();
-        }
-
-    }catch(error){
-        console.error(error);
-    }
+function getPointerPos(e){
+  const rect = stageEl.getBoundingClientRect();
+  let cx,cy;
+  if(e.touches && e.touches.length){
+    cx = e.touches[0].clientX; cy = e.touches[0].clientY;
+  } else {
+    cx = e.clientX; cy = e.clientY;
+  }
+  return {x: cx-rect.left, y: cy-rect.top};
 }
 
-function restoreState(){
+function updateAim(pos){
+  let dx = pos.x - shooterX;
+  let dy = pos.y - shooterY;
+  let ang = Math.atan2(dy,dx);
+  // clamp so it can't aim downward
+  const minA = -Math.PI+0.15, maxA = -0.15;
+  if(ang > 0) ang = ang>Math.PI/2 ? minA : maxA;
+  ang = Math.max(minA, Math.min(maxA, ang));
+  aimAngle = ang;
+}
 
-    if(history.length === 0){
+function onDown(e){
+  ensureAudio();
+  if(state==='aiming'){
+    pointerActive = true;
+    updateAim(getPointerPos(e));
+  }
+}
+function onMove(e){
+  if(state==='aiming' && (pointerActive || !('touches' in e))){
+    updateAim(getPointerPos(e));
+  }
+}
+function onUp(e){
+  if(state==='aiming' && pointerActive){
+    pointerActive = false;
+    shoot();
+  }
+}
 
-        setStatus(
-            "undo करने के लिए कोई बदलाव नहीं है।"
-        );
+gameCanvas.addEventListener('mousedown', onDown);
+gameCanvas.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onUp);
+gameCanvas.addEventListener('touchstart', (e)=>{ onDown(e); }, {passive:true});
+gameCanvas.addEventListener('touchmove', (e)=>{ onMove(e); e.preventDefault(); }, {passive:false});
+gameCanvas.addEventListener('touchend', (e)=>{ onUp(e); }, {passive:true});
 
-        return;
+/* ============================================================
+   SHOOTING
+============================================================ */
+function shoot(){
+  if(moving) return;
+  sfxShoot();
+  moving = {
+    x: shooterX, y: shooterY,
+    vx: Math.cos(aimAngle)*SPEED,
+    vy: Math.sin(aimAngle)*SPEED,
+    color: currentColor,
+    trail: []
+  };
+  state = 'shooting';
+}
+
+/* ============================================================
+   TRAJECTORY PREVIEW (with wall bounce reflection)
+============================================================ */
+function computeTrajectory(){
+  const pts = [{x:shooterX,y:shooterY}];
+  let x=shooterX, y=shooterY;
+  let vx=Math.cos(aimAngle), vy=Math.sin(aimAngle);
+  const step = 8;
+  let bounces = 0;
+  for(let i=0;i<400;i++){
+    x += vx*step; y += vy*step;
+    if(x<=R){ x=R; vx=-vx; bounces++; }
+    else if(x>=W-R){ x=W-R; vx=-vx; bounces++; }
+    pts.push({x,y});
+    if(y<=gridTop-R+ vertSpacing*0.15 || bounces>2 || checkPreviewCollision(x,y)){
+      break;
     }
+  }
+  return pts;
+}
+function checkPreviewCollision(x,y){
+  for(const k in grid){
+    const [r,c] = k.split(',').map(Number);
+    const p = cellToXY(r,c);
+    const dx=p.x-x, dy=p.y-y;
+    if(dx*dx+dy*dy < (R*1.9)*(R*1.9)) return true;
+  }
+  return y <= gridTop - R;
+}
 
-    const state =
-        JSON.parse(history.pop());
+/* ============================================================
+   PLACE BUBBLE ON GRID (nearest empty hex cell)
+============================================================ */
+function placeBubble(x,y,color){
+  let bestKey=null, bestDist=Infinity, bestRC=null;
+  const approxRow = Math.round((y-gridTop)/vertSpacing);
+  for(let r=Math.max(0,approxRow-2); r<=approxRow+2; r++){
+    if(r<0 || r>=MAX_ROWS) continue;
+    const cc = colsInRow(r);
+    for(let c=0;c<cc;c++){
+      const k = key(r,c);
+      if(grid[k]!==undefined) continue;
+      // only allow near existing structure or top row
+      const hasNeighborOrTop = r===0 || neighbors(r,c).some(([nr,nc])=> grid[key(nr,nc)]!==undefined);
+      if(!hasNeighborOrTop) continue;
+      const p = cellToXY(r,c);
+      const d = (p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);
+      if(d<bestDist){ bestDist=d; bestKey=k; bestRC=[r,c]; }
+    }
+  }
+  if(!bestKey){
+    // fallback: just use approx row/col directly
+    const r = Math.max(0,approxRow);
+    const c = Math.max(0, Math.min(colsInRow(r)-1, Math.round((x-gridLeft-(r%2===1?horizSpacing/2:0))/horizSpacing)));
+    bestKey = key(r,c); bestRC=[r,c];
+  }
+  grid[bestKey] = color;
+  sfxAttach();
+  return bestRC;
+}
 
-    textObjects =
-        state.objects.map(function(obj){
+/* ============================================================
+   MATCHING / FLOOD FILL
+============================================================ */
+function findMatchGroup(row,col){
+  const color = grid[key(row,col)];
+  if(color===undefined) return [];
+  const visited = new Set();
+  const stack = [[row,col]];
+  const group = [];
+  visited.add(key(row,col));
+  while(stack.length){
+    const [r,c] = stack.pop();
+    group.push([r,c]);
+    neighbors(r,c).forEach(([nr,nc])=>{
+      const nk = key(nr,nc);
+      if(!visited.has(nk) && grid[nk]===color){
+        visited.add(nk);
+        stack.push([nr,nc]);
+      }
+    });
+  }
+  return group;
+}
 
-            return {
-                ...obj,
-                element:null,
-                content:null,
-                handle:null,
-                label:null
-            };
+function findFloatingClusters(){
+  // BFS from all row-0 bubbles; anything not reached is floating
+  const connected = new Set();
+  const stack = [];
+  for(let c=0;c<colsInRow(0);c++){
+    const k = key(0,c);
+    if(grid[k]!==undefined){ connected.add(k); stack.push([0,c]); }
+  }
+  while(stack.length){
+    const [r,c] = stack.pop();
+    neighbors(r,c).forEach(([nr,nc])=>{
+      const nk = key(nr,nc);
+      if(grid[nk]!==undefined && !connected.has(nk)){
+        connected.add(nk);
+        stack.push([nr,nc]);
+      }
+    });
+  }
+  const floating = [];
+  for(const k in grid){
+    if(!connected.has(k)) floating.push(k);
+  }
+  return floating;
+}
+
+/* ============================================================
+   PARTICLES / FLOATING SCORE TEXT
+============================================================ */
+function spawnPopParticles(x,y,colorObj){
+  for(let i=0;i<10;i++){
+    const ang = Math.random()*Math.PI*2;
+    const speed = 60+Math.random()*140;
+    particles.push({
+      x,y, vx:Math.cos(ang)*speed, vy:Math.sin(ang)*speed - 40,
+      life:1, decay: 1.6+Math.random()*0.8,
+      r: 2+Math.random()*3,
+      color: colorObj.c2,
+      grav: 220
+    });
+  }
+}
+function spawnFallParticle(x,y,colorObj){
+  particles.push({
+    x,y,vx:(Math.random()-0.5)*40, vy: 60+Math.random()*40,
+    life:1, decay:0.9, r:R*0.9, color:colorObj.c2, grav:380, isBubble:true
+  });
+}
+function spawnFloatText(x,y,text,color){
+  floatTexts.push({x,y,text,color,life:1,vy:-45});
+}
+
+function updateParticles(dt){
+  particles.forEach(p=>{
+    p.vy += p.grav*dt;
+    p.x += p.vx*dt; p.y += p.vy*dt;
+    p.life -= p.decay*dt;
+  });
+  particles = particles.filter(p=>p.life>0 && p.y < H+40);
+
+  floatTexts.forEach(t=>{
+    t.y += t.vy*dt;
+    t.life -= dt*1.1;
+  });
+  floatTexts = floatTexts.filter(t=>t.life>0);
+}
+function drawParticles(){
+  particles.forEach(p=>{
+    fxCtx.globalAlpha = Math.max(0,p.life);
+    if(p.isBubble){
+      const g = fxCtx.createRadialGradient(p.x-p.r*0.3,p.y-p.r*0.3,p.r*0.2,p.x,p.y,p.r);
+      g.addColorStop(0,'#ffffff');
+      g.addColorStop(0.4,p.color);
+      g.addColorStop(1,p.color);
+      fxCtx.fillStyle = g;
+    } else {
+      fxCtx.fillStyle = p.color;
+    }
+    fxCtx.beginPath();
+    fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    fxCtx.fill();
+  });
+  fxCtx.globalAlpha=1;
+  floatTexts.forEach(t=>{
+    fxCtx.globalAlpha = Math.max(0,t.life);
+    fxCtx.font = '800 16px Segoe UI, Arial';
+    fxCtx.fillStyle = t.color;
+    fxCtx.textAlign = 'center';
+    fxCtx.fillText(t.text, t.x, t.y);
+  });
+  fxCtx.globalAlpha=1;
+}
+
+/* ============================================================
+   POP RESOLUTION
+============================================================ */
+function resolveAfterAttach(row,col){
+  const group = findMatchGroup(row,col);
+  if(group.length>=3){
+    comboCount++;
+    let cx=0,cy=0;
+    group.forEach(([r,c],i)=>{
+      const p = cellToXY(r,c);
+      const colObj = COLORS[grid[key(r,c)]];
+      spawnPopParticles(p.x,p.y,colObj);
+      cx+=p.x; cy+=p.y;
+      delete grid[key(r,c)];
+    });
+    cx/=group.length; cy/=group.length;
+    const gained = group.length*10 + Math.max(0,comboCount-1)*15;
+    score += gained;
+    spawnFloatText(cx,cy-10, '+'+gained, '#ffd27a');
+    sfxPop(comboCount);
+    updateHUD();
+
+    // handle floating clusters after pop
+    setTimeout(()=>{
+      const floating = findFloatingClusters();
+      if(floating.length){
+        let fx=0, fy=0;
+        floating.forEach(k=>{
+          const [r,c] = k.split(',').map(Number);
+          const p = cellToXY(r,c);
+          const colObj = COLORS[grid[k]];
+          spawnFallParticle(p.x,p.y,colObj);
+          fx+=p.x; fy+=p.y;
+          delete grid[k];
         });
-
-    selectedObject = null;
-
-    renderCanvas();
-
-    renderTextLayer();
-
-    setStatus(
-        "पिछला बदलाव वापस कर दिया गया।"
-    );
+        fx/=floating.length; fy/=floating.length;
+        const bonus = floating.length*15;
+        score += bonus;
+        spawnFloatText(fx,fy,'+'+bonus,'#7dd8ff');
+        sfxFall();
+        updateHUD();
+      }
+      checkStageClear();
+    }, 90);
+  } else {
+    comboCount = 0;
+    checkStageClear();
+  }
 }
 
-function clearLayer(){
-
-    while(textLayer.firstChild){
-        textLayer.removeChild(
-            textLayer.firstChild
-        );
-    }
+function checkStageClear(){
+  if(Object.keys(grid).length===0){
+    triggerStageClear();
+  } else {
+    finishTurn();
+  }
 }
 
-function hexToRgb(hex){
-
-    let value =
-        hex.replace("#","");
-
-    if(value.length === 3){
-
-        value =
-            value
-                .split("")
-                .map(function(char){
-                    return char + char;
-                })
-                .join("");
-    }
-
-    return {
-        r:parseInt(value.substring(0,2),16),
-        g:parseInt(value.substring(2,4),16),
-        b:parseInt(value.substring(4,6),16)
-    };
+function finishTurn(){
+  state='aiming';
+  currentColor = nextColor;
+  const set = activeColorSet();
+  nextColor = set[Math.floor(Math.random()*set.length)];
+  checkDangerLine();
 }
 
-function rgbToHex(r,g,b){
-
-    return "#" +
-        [r,g,b]
-            .map(function(value){
-                return Math.max(
-                    0,
-                    Math.min(
-                        255,
-                        Math.round(value)
-                    )
-                )
-                .toString(16)
-                .padStart(2,"0");
-            })
-            .join("");
+function checkDangerLine(){
+  for(const k in grid){
+    const [r] = k.split(',').map(Number);
+    if(r >= DANGER_ROW-1){
+      triggerGameOver();
+      return;
+    }
+  }
 }
 
-function getCanvasScale(){
-
-    const rect =
-        canvas.getBoundingClientRect();
-
-    return {
-        x:
-            canvas.width /
-            rect.width,
-
-        y:
-            canvas.height /
-            rect.height
-    };
+/* ============================================================
+   STAGE PROGRESSION
+============================================================ */
+function triggerStageClear(){
+  state = 'stageClear';
+  moving = null;
+  const bonus = 100 + stage*25;
+  score += bonus;
+  updateHUD();
+  saveHigh();
+  sfxVictory();
+  const banner = document.getElementById('stageBanner');
+  document.getElementById('bannerTitle').textContent = 'STAGE '+stage+' CLEAR!';
+  document.getElementById('bannerSub').textContent = 'GET READY FOR STAGE '+(stage+1);
+  const bb = document.getElementById('bannerBonus');
+  bb.textContent = 'BONUS +'+bonus;
+  bb.classList.remove('hidden');
+  banner.classList.remove('hideAnim');
+  banner.classList.add('show');
+  setTimeout(()=>{
+    banner.classList.add('hideAnim');
+    setTimeout(()=>{
+      banner.classList.remove('show','hideAnim');
+      stage++;
+      renderStageBadges();
+      buildStage(stage);
+      state='aiming';
+    }, 420);
+  }, 1500);
 }
 
-function getCanvasPoint(event){
-
-    const rect =
-        canvas.getBoundingClientRect();
-
-    const scale =
-        getCanvasScale();
-
-    let clientX;
-    let clientY;
-
-    if(
-        event.touches &&
-        event.touches.length
-    ){
-
-        clientX =
-            event.touches[0].clientX;
-
-        clientY =
-            event.touches[0].clientY;
-
-    }else{
-
-        clientX =
-            event.clientX;
-
-        clientY =
-            event.clientY;
-    }
-
-    return {
-        x:
-            (clientX - rect.left) *
-            scale.x,
-
-        y:
-            (clientY - rect.top) *
-            scale.y
-    };
+function triggerGameOver(){
+  state='gameover';
+  moving=null;
+  saveHigh();
+  sfxGameOver();
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalBest').textContent = highScore;
+  document.getElementById('gameOverPanel').classList.remove('hidden');
 }
 
-function createObjectFromWord(word){
-
-    const width =
-        Math.max(
-            40,
-            word.x1 - word.x0
-        );
-
-    const height =
-        Math.max(
-            25,
-            word.y1 - word.y0
-        );
-
-    const object = {
-
-        id:objectId++,
-
-        x:word.x0,
-
-        y:word.y0,
-
-        width:width,
-
-        height:height,
-
-        text:word.text,
-
-        originalText:word.text,
-
-        fontSize:
-            Math.max(
-                12,
-                Math.round(
-                    height * .85
-                )
-            ),
-
-        fontWeight:"normal",
-
-        color:"#ffffff",
-
-        element:null,
-
-        content:null,
-
-        handle:null,
-
-        label:null
-    };
-
-    textObjects.push(object);
-
-    return object;
+function renderStageBadges(){
+  const wrap = document.getElementById('stageBadgeWrap');
+  wrap.innerHTML = '';
+  const start = Math.max(1, stage-1);
+  for(let s=start; s<=stage+1; s++){
+    const d = document.createElement('div');
+    d.className = 'stageBadge' + (s===stage?' active':'');
+    d.textContent = 'Stage '+s;
+    wrap.appendChild(d);
+  }
 }
 
-function selectObject(object){
+/* ============================================================
+   UPDATE / PHYSICS LOOP FOR MOVING BUBBLE
+============================================================ */
+function updateMoving(dt){
+  if(!moving) return;
+  const steps = 4; // sub-stepping for accuracy
+  const sdt = dt/steps;
+  for(let s=0;s<steps;s++){
+    moving.x += moving.vx*sdt;
+    moving.y += moving.vy*sdt;
+    if(moving.x <= R){ moving.x=R; moving.vx=-moving.vx; sfxBounce(); }
+    else if(moving.x >= W-R){ moving.x=W-R; moving.vx=-moving.vx; sfxBounce(); }
 
-    selectedObject =
-        object;
-
-    textObjects.forEach(
-        function(item){
-
-            if(item.element){
-
-                item.element.classList.toggle(
-                    "selected",
-                    item === object
-                );
-            }
-        }
-    );
-
-    if(object){
-
-        textInput.value =
-            object.text;
-
-        fontSizeInput.value =
-            Math.round(
-                object.fontSize
-            );
-
-        textColorInput.value =
-            object.color || "#ffffff";
-
-        fontWeight =
-            object.fontWeight ||
-            "normal";
-
-        normalButton.classList.toggle(
-            "active",
-            fontWeight === "normal"
-        );
-
-        boldButton.classList.toggle(
-            "active",
-            fontWeight === "bold"
-        );
-
-        setStatus(
-            "selected: " +
-            object.originalText
-        );
+    let collided = false;
+    if(moving.y <= gridTop - R + vertSpacing*0.2) collided = true;
+    if(!collided){
+      for(const k in grid){
+        const [r,c] = k.split(',').map(Number);
+        const p = cellToXY(r,c);
+        const dx=p.x-moving.x, dy=p.y-moving.y;
+        if(dx*dx+dy*dy < (R*1.94)*(R*1.94)){ collided=true; break; }
+      }
     }
+    if(collided){
+      const rc = placeBubble(moving.x, moving.y, moving.color);
+      moving = null;
+      state = 'resolving';
+      resolveAfterAttach(rc[0], rc[1]);
+      return;
+    }
+  }
 }
 
-function updateObjectFromControls(){
-
-    if(!selectedObject){
-
-        setStatus(
-            "पहले फोटो में किसी text box को select करें।"
-        );
-
-        return;
-    }
-
-    saveState();
-
-    selectedObject.text =
-        textInput.value;
-
-    selectedObject.fontSize =
-        Math.max(
-            5,
-            Number(
-                fontSizeInput.value
-            ) || 40
-        );
-
-    selectedObject.color =
-        textColorInput.value;
-
-    selectedObject.fontWeight =
-        fontWeight;
-
-    renderCanvas();
-
-    renderTextLayer();
-
-    selectObject(
-        selectedObject
-    );
-
-    setStatus(
-        "text update हो गया।"
-    );
+/* ============================================================
+   RENDER
+============================================================ */
+function bubbleGradientFill(x,y,r,colObj){
+  const g = ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.15,x,y,r);
+  g.addColorStop(0,'#ffffff');
+  g.addColorStop(0.28,colObj.c1);
+  g.addColorStop(0.75,colObj.c2);
+  g.addColorStop(1,colObj.c3);
+  return g;
+}
+function drawBubble(x,y,r,colorId,scale){
+  scale = scale||1;
+  const colObj = COLORS[colorId];
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  ctx.beginPath();
+  ctx.arc(0,0,r,0,Math.PI*2);
+  ctx.fillStyle = bubbleGradientFill(0,0,r,colObj);
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255,255,255,.25)';
+  ctx.stroke();
+  // shine
+  ctx.beginPath();
+  ctx.ellipse(-r*0.32,-r*0.38,r*0.28,r*0.16,-0.5,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,.55)';
+  ctx.fill();
+  ctx.restore();
 }
 
-function drawTextForExport(object){
-
-    const x =
-        object.x;
-
-    const y =
-        object.y;
-
-    const width =
-        object.width;
-
-    const height =
-        object.height;
-
-    ctx.save();
-
-    ctx.font =
-        object.fontWeight +
-        " " +
-        object.fontSize +
-        "px Arial,Helvetica,sans-serif";
-
-    ctx.fillStyle =
-        object.color;
-
-    ctx.textAlign =
-        "left";
-
-    ctx.textBaseline =
-        "middle";
-
-    ctx.fillText(
-        object.text,
-        x + 3,
-        y + height / 2
-    );
-
-    ctx.restore();
+function drawGrid(){
+  for(const k in grid){
+    const [r,c] = k.split(',').map(Number);
+    const p = cellToXY(r,c);
+    drawBubble(p.x,p.y,R*0.94,grid[k]);
+  }
 }
 
-function getBackgroundPatch(object){
+function drawShooter(){
+  // outer ring
+  ctx.save();
+  ctx.translate(shooterX,shooterY);
+  const ringR = R*1.85;
+  ctx.beginPath();
+  ctx.arc(0,0,ringR,0,Math.PI*2);
+  const rg = ctx.createRadialGradient(0,0,ringR*0.6,0,0,ringR);
+  rg.addColorStop(0,'rgba(30,36,80,.2)');
+  rg.addColorStop(1,'rgba(120,140,255,.12)');
+  ctx.fillStyle = rg;
+  ctx.fill();
+  ctx.lineWidth=2;
+  ctx.strokeStyle = 'rgba(150,180,255,.55)';
+  ctx.stroke();
+  ctx.restore();
 
-    const x =
-        Math.max(
-            0,
-            Math.floor(object.x)
-        );
+  // next bubble preview (small, inside ring top-right)
+  const nb = cellToXYOffset(shooterX+ringR*0.62, shooterY-ringR*0.62);
+  drawBubble(nb.x, nb.y, R*0.5, nextColor);
 
-    const y =
-        Math.max(
-            0,
-            Math.floor(object.y)
-        );
+  // current bubble
+  drawBubble(shooterX, shooterY, R*0.98, currentColor);
+}
+function cellToXYOffset(x,y){ return {x,y}; }
 
-    const width =
-        Math.min(
-            canvas.width - x,
-            Math.max(
-                1,
-                Math.floor(object.width)
-            )
-        );
-
-    const height =
-        Math.min(
-            canvas.height - y,
-            Math.max(
-                1,
-                Math.floor(object.height)
-            )
-        );
-
-    if(width <= 0 || height <= 0){
-        return null;
-    }
-
-    const pad =
-        Math.max(
-            3,
-            Math.min(
-                20,
-                Math.round(
-                    Math.min(
-                        width,
-                        height
-                    ) * .2
-                )
-            )
-        );
-
-    let topSamples = [];
-    let bottomSamples = [];
-    let leftSamples = [];
-    let rightSamples = [];
-
-    function samplePixel(px,py){
-
-        if(
-            px < 0 ||
-            py < 0 ||
-            px >= canvas.width ||
-            py >= canvas.height
-        ){
-            return null;
-        }
-
-        const data =
-            ctx.getImageData(
-                px,
-                py,
-                1,
-                1
-            ).data;
-
-        return {
-            r:data[0],
-            g:data[1],
-            b:data[2]
-        };
-    }
-
-    for(
-        let i = 0;
-        i < Math.max(3,width);
-        i += Math.max(1,Math.floor(width / 12))
-    ){
-
-        const px =
-            Math.min(
-                canvas.width - 1,
-                x + i
-            );
-
-        const top =
-            samplePixel(
-                px,
-                Math.max(
-                    0,
-                    y - pad
-                )
-            );
-
-        const bottom =
-            samplePixel(
-                px,
-                Math.min(
-                    canvas.height - 1,
-                    y + height + pad
-                )
-            );
-
-        if(top){
-            topSamples.push(top);
-        }
-
-        if(bottom){
-            bottomSamples.push(bottom);
-        }
-    }
-
-    for(
-        let i = 0;
-        i < Math.max(3,height);
-        i += Math.max(1,Math.floor(height / 12))
-    ){
-
-        const py =
-            Math.min(
-                canvas.height - 1,
-                y + i
-            );
-
-        const left =
-            samplePixel(
-                Math.max(
-                    0,
-                    x - pad
-                ),
-                py
-            );
-
-        const right =
-            samplePixel(
-                Math.min(
-                    canvas.width - 1,
-                    x + width + pad
-                ),
-                py
-            );
-
-        if(left){
-            leftSamples.push(left);
-        }
-
-        if(right){
-            rightSamples.push(right);
-        }
-    }
-
-    const all =
-        topSamples
-            .concat(
-                bottomSamples,
-                leftSamples,
-                rightSamples
-            );
-
-    if(!all.length){
-        return null;
-    }
-
-    let r = 0;
-    let g = 0;
-    let b = 0;
-
-    all.forEach(function(pixel){
-
-        r += pixel.r;
-        g += pixel.g;
-        b += pixel.b;
-
-    });
-
-    r /= all.length;
-    g /= all.length;
-    b /= all.length;
-
-    return {
-        color:
-            rgbToHex(
-                r,
-                g,
-                b
-            ),
-
-        x:x,
-
-        y:y,
-
-        width:width,
-
-        height:height
-    };
+function drawTrajectory(){
+  if(state!=='aiming') return;
+  const pts = computeTrajectory();
+  ctx.save();
+  ctx.setLineDash([6,8]);
+  ctx.lineWidth=2.4;
+  ctx.strokeStyle='rgba(255,255,255,.55)';
+  ctx.beginPath();
+  pts.forEach((p,i)=>{ if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+  ctx.stroke();
+  ctx.restore();
+  // aim dot at end
+  const end = pts[pts.length-1];
+  ctx.save();
+  ctx.globalAlpha=0.85;
+  ctx.beginPath();
+  ctx.arc(end.x,end.y,R*0.35,0,Math.PI*2);
+  ctx.fillStyle='#ffffff';
+  ctx.fill();
+  ctx.restore();
 }
 
-function coverObjectBackground(object){
-
-    const patch =
-        getBackgroundPatch(
-            object
-        );
-
-    if(!patch){
-        return;
-    }
-
-    const rgb =
-        hexToRgb(
-            patch.color
-        );
-
-    ctx.fillStyle =
-        "rgb(" +
-        rgb.r +
-        "," +
-        rgb.g +
-        "," +
-        rgb.b +
-        ")";
-
-    ctx.fillRect(
-        patch.x,
-        patch.y,
-        patch.width,
-        patch.height
-    );
+function drawMoving(){
+  if(!moving) return;
+  drawBubble(moving.x,moving.y,R*0.98,moving.color);
 }
 
-function renderCanvas(){
-
-    if(
-        !loaded ||
-        !originalImage
-    ){
-        return;
-    }
-
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    ctx.drawImage(
-        originalImage,
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    textObjects.forEach(
-        function(object){
-
-            if(
-                object.text !==
-                object.originalText
-            ){
-
-                coverObjectBackground(
-                    object
-                );
-            }
-        }
-    );
-
-    textObjects.forEach(
-        function(object){
-
-            if(object.applied){
-                drawTextForExport(
-                    object
-                );
-            }
-        }
-    );
+function drawDangerLine(){
+  const y = gridTop + (DANGER_ROW-0.5)*vertSpacing;
+  ctx.save();
+  ctx.setLineDash([4,6]);
+  ctx.strokeStyle='rgba(255,93,122,.45)';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.moveTo(0,y); ctx.lineTo(W,y);
+  ctx.stroke();
+  ctx.restore();
 }
 
-function createTextElement(object){
-
-    const box =
-        document.createElement("div");
-
-    box.className =
-        "text-box";
-
-    const label =
-        document.createElement("div");
-
-    label.className =
-        "box-label";
-
-    label.textContent =
-        "text";
-
-    const content =
-        document.createElement("div");
-
-    content.className =
-        "text-content";
-
-    content.contentEditable =
-        "true";
-
-    content.spellcheck =
-        false;
-
-    content.textContent =
-        object.text;
-
-    const handle =
-        document.createElement("div");
-
-    handle.className =
-        "resize-handle";
-
-    box.appendChild(
-        label
-    );
-
-    box.appendChild(
-        content
-    );
-
-    box.appendChild(
-        handle
-    );
-
-    textLayer.appendChild(
-        box
-    );
-
-    object.element =
-        box;
-
-    object.content =
-        content;
-
-    object.handle =
-        handle;
-
-    object.label =
-        label;
-
-    function updatePosition(){
-
-        box.style.left =
-            (
-                object.x /
-                canvas.width *
-                100
-            ) + "%";
-
-        box.style.top =
-            (
-                object.y /
-                canvas.height *
-                100
-            ) + "%";
-
-        box.style.width =
-            (
-                object.width /
-                canvas.width *
-                100
-            ) + "%";
-
-        box.style.height =
-            (
-                object.height /
-                canvas.height *
-                100
-            ) + "%";
-
-        content.style.fontSize =
-            (
-                object.fontSize /
-                canvas.width *
-                100 *
-                canvas.width /
-                canvasWrapper.clientWidth
-            ) + "px";
-
-        content.style.fontWeight =
-            object.fontWeight;
-
-        content.style.color =
-            object.color;
-    }
-
-    updatePosition();
-
-    box.addEventListener(
-        "pointerdown",
-        function(event){
-
-            if(
-                event.target === handle ||
-                event.target === content
-            ){
-                return;
-            }
-
-            event.preventDefault();
-
-            selectObject(
-                object
-            );
-
-            interaction = {
-
-                type:"move",
-
-                object:object,
-
-                startX:event.clientX,
-
-                startY:event.clientY,
-
-                originalX:object.x,
-
-                originalY:object.y
-            };
-
-            box.setPointerCapture(
-                event.pointerId
-            );
-        }
-    );
-
-    content.addEventListener(
-        "focus",
-        function(){
-
-            selectObject(
-                object
-            );
-        }
-    );
-
-    content.addEventListener(
-        "input",
-        function(){
-
-            object.text =
-                content.textContent;
-
-            if(
-                selectedObject ===
-                object
-            ){
-                textInput.value =
-                    object.text;
-            }
-
-            object.applied = true;
-
-            renderCanvas();
-        }
-    );
-
-    handle.addEventListener(
-        "pointerdown",
-        function(event){
-
-            event.preventDefault();
-            event.stopPropagation();
-
-            selectObject(
-                object
-            );
-
-            interaction = {
-
-                type:"resize",
-
-                object:object,
-
-                startX:event.clientX,
-
-                startY:event.clientY,
-
-                originalWidth:
-                    object.width,
-
-                originalHeight:
-                    object.height
-            };
-
-            handle.setPointerCapture(
-                event.pointerId
-            );
-        }
-    );
-
-    box.addEventListener(
-        "pointermove",
-        function(event){
-
-            if(!interaction){
-                return;
-            }
-
-            if(
-                interaction.object !==
-                object
-            ){
-                return;
-            }
-
-            const rect =
-                canvas.getBoundingClientRect();
-
-            const scaleX =
-                canvas.width /
-                rect.width;
-
-            const scaleY =
-                canvas.height /
-                rect.height;
-
-            if(
-                interaction.type ===
-                "move"
-            ){
-
-                const dx =
-                    (
-                        event.clientX -
-                        interaction.startX
-                    ) *
-                    scaleX;
-
-                const dy =
-                    (
-                        event.clientY -
-                        interaction.startY
-                    ) *
-                    scaleY;
-
-                object.x =
-                    Math.max(
-                        0,
-                        Math.min(
-                            canvas.width -
-                            object.width,
-                            interaction.originalX +
-                            dx
-                        )
-                    );
-
-                object.y =
-                    Math.max(
-                        0,
-                        Math.min(
-                            canvas.height -
-                            object.height,
-                            interaction.originalY +
-                            dy
-                        )
-                    );
-            }
-
-            if(
-                interaction.type ===
-                "resize"
-            ){
-
-                const dx =
-                    (
-                        event.clientX -
-                        interaction.startX
-                    ) *
-                    scaleX;
-
-                const dy =
-                    (
-                        event.clientY -
-                        interaction.startY
-                    ) *
-                    scaleY;
-
-                object.width =
-                    Math.max(
-                        35,
-                        interaction.originalWidth +
-                        dx
-                    );
-
-                object.height =
-                    Math.max(
-                        25,
-                        interaction.originalHeight +
-                        dy
-                    );
-            }
-
-            updatePosition();
-            renderCanvas();
-        }
-    );
-
-    box.addEventListener(
-        "pointerup",
-        function(){
-
-            if(interaction){
-
-                interaction = null;
-            }
-        }
-    );
-
-    box.addEventListener(
-        "pointercancel",
-        function(){
-
-            interaction = null;
-        }
-    );
-
-    return box;
+/* ============================================================
+   HUD
+============================================================ */
+function updateHUD(){
+  document.getElementById('starVal').textContent = score;
+  document.getElementById('trophyVal').textContent = Math.max(highScore,score);
 }
 
-function renderTextLayer(){
+/* ============================================================
+   MAIN LOOP
+============================================================ */
+let lastT = performance.now();
+function loop(t){
+  const dt = Math.min(0.033,(t-lastT)/1000);
+  lastT = t;
+  bgTime += dt;
 
-    clearLayer();
+  ctx.clearRect(0,0,W,H);
+  fxCtx.clearRect(0,0,W,H);
 
-    textObjects.forEach(
-        function(object){
+  if(bgTime % 6 < dt) drawBackground(); // gentle periodic redraw for twinkle
+  else drawBackground();
 
-            createTextElement(
-                object
-            );
-        }
-    );
+  if(state==='aiming' || state==='shooting' || state==='resolving'){
+    drawDangerLine();
+    drawGrid();
+    if(state==='shooting'){ updateMoving(dt); drawMoving(); }
+    if(state==='aiming') drawTrajectory();
+    drawShooter();
+  }
 
-    if(selectedObject){
+  updateParticles(dt);
+  drawParticles();
 
-        const found =
-            textObjects.find(
-                function(object){
-                    return (
-                        object.id ===
-                        selectedObject.id
-                    );
-                }
-            );
-
-        selectedObject =
-            found || null;
-    }
-
-    if(selectedObject){
-
-        const selected =
-            selectedObject;
-
-        selectedObject = null;
-
-        selectObject(
-            selected
-        );
-    }
+  requestAnimationFrame(loop);
 }
 
-function findWordAtPoint(x,y){
+/* ============================================================
+   BOOT / SCREEN CONTROL
+============================================================ */
+function startGame(){
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameOverPanel').classList.add('hidden');
+  score = 0;
+  stage = 1;
+  comboCount = 0;
+  particles = []; floatTexts=[];
+  renderStageBadges();
+  buildStage(stage);
+  updateHUD();
+  state='aiming';
 
-    for(
-        let i = 0;
-        i < ocrWords.length;
-        i++
-    ){
-
-        const word =
-            ocrWords[i];
-
-        if(
-            x >= word.x0 &&
-            x <= word.x1 &&
-            y >= word.y0 &&
-            y <= word.y1
-        ){
-            return word;
-        }
-    }
-
-    return null;
+  // small intro banner
+  const banner = document.getElementById('stageBanner');
+  document.getElementById('bannerTitle').textContent = 'STAGE 1';
+  document.getElementById('bannerSub').textContent = 'GET READY';
+  document.getElementById('bannerBonus').classList.add('hidden');
+  banner.classList.add('show');
+  setTimeout(()=>{
+    banner.classList.add('hideAnim');
+    setTimeout(()=>{ banner.classList.remove('show','hideAnim'); }, 420);
+  }, 1100);
 }
 
-function loadPhoto(file){
-
-    const reader =
-        new FileReader();
-
-    reader.onload =
-        function(event){
-
-            const image =
-                new Image();
-
-            image.onload =
-                function(){
-
-                    originalImage =
-                        image;
-
-                    canvas.width =
-                        image.naturalWidth;
-
-                    canvas.height =
-                        image.naturalHeight;
-
-                    ctx.clearRect(
-                        0,
-                        0,
-                        canvas.width,
-                        canvas.height
-                    );
-
-                    ctx.drawImage(
-                        image,
-                        0,
-                        0,
-                        canvas.width,
-                        canvas.height
-                    );
-
-                    loaded = true;
-
-                    history = [];
-
-                    ocrWords = [];
-
-                    textObjects = [];
-
-                    selectedObject = null;
-
-                    clearLayer();
-
-                    emptyState.style.display =
-                        "none";
-
-                    canvasWrapper.style.display =
-                        "block";
-
-                    detectedInfo.style.display =
-                        "none";
-
-                    setStatus(
-                        "फोटो load हो गई: " +
-                        image.naturalWidth +
-                        " × " +
-                        image.naturalHeight +
-                        " px"
-                    );
-                };
-
-            image.onerror =
-                function(){
-
-                    setStatus(
-                        "फोटो load नहीं हो सकी।"
-                    );
-                };
-
-            image.src =
-                event.target.result;
-        };
-
-    reader.readAsDataURL(file);
+document.getElementById('playBtn').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
+document.getElementById('retryBtn').addEventListener('click', ()=>{ ensureAudio(); startGame(); });
+document.getElementById('homeBtn').addEventListener('click', goHome);
+document.getElementById('homeBtn2').addEventListener('click', goHome);
+function goHome(){
+  state='start';
+  document.getElementById('gameOverPanel').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+  document.getElementById('startHighScore').textContent = 'Best: '+highScore;
 }
 
-galleryButton.addEventListener(
-    "click",
-    function(){
-
-        fileInput.click();
-    }
-);
-
-fileInput.addEventListener(
-    "change",
-    function(event){
-
-        const file =
-            event.target.files[0];
-
-        if(!file){
-            return;
-        }
-
-        if(
-            !file.type.startsWith(
-                "image/"
-            )
-        ){
-
-            setStatus(
-                "कृपया image file चुनें।"
-            );
-
-            return;
-        }
-
-        loadPhoto(file);
-    }
-);
-
-ocrButton.addEventListener(
-    "click",
-    async function(){
-
-        if(!loaded){
-
-            setStatus(
-                "पहले फोटो चुनें।"
-            );
-
-            return;
-        }
-
-        if(
-            typeof Tesseract ===
-            "undefined"
-        ){
-
-            setStatus(
-                "OCR library load नहीं हुई।"
-            );
-
-            return;
-        }
-
-        ocrButton.disabled =
-            true;
-
-        ocrButton.textContent =
-            "⏳ text detect हो रहा है...";
-
-        try{
-
-            const result =
-                await Tesseract.recognize(
-                    canvas,
-                    "eng",
-                    {
-                        logger:function(info){
-
-                            if(info.status){
-
-                                const percent =
-                                    info.progress
-                                    ? " " +
-                                      Math.round(
-                                          info.progress *
-                                          100
-                                      ) +
-                                      "%"
-                                    : "";
-
-                                setStatus(
-                                    "OCR: " +
-                                    info.status +
-                                    percent
-                                );
-                            }
-                        }
-                    }
-                );
-
-            ocrWords =
-                (result.data.words || [])
-                    .filter(
-                        function(word){
-
-                            return (
-                                word.text &&
-                                word.text.trim() &&
-                                word.confidence >= 20
-                            );
-                        }
-                    )
-                    .map(
-                        function(word){
-
-                            return {
-                                text:
-                                    word.text.trim(),
-
-                                confidence:
-                                    word.confidence,
-
-                                x0:
-                                    word.bbox.x0,
-
-                                y0:
-                                    word.bbox.y0,
-
-                                x1:
-                                    word.bbox.x1,
-
-                                y1:
-                                    word.bbox.y1
-                            };
-                        }
-                    );
-
-            detectedInfo.style.display =
-                "block";
-
-            detectedInfo.textContent =
-                ocrWords.length +
-                " text areas detect हुए। फोटो में किसी yellow/blue detected area पर touch करें।";
-
-            if(
-                ocrWords.length
-            ){
-
-                setStatus(
-                    ocrWords.length +
-                    " text areas मिल गए। अब text पर touch करें।"
-                );
-
-            }else{
-
-                setStatus(
-                    "कोई readable English text नहीं मिला।"
-                );
-            }
-
-        }catch(error){
-
-            console.error(error);
-
-            setStatus(
-                "OCR में समस्या आई।"
-            );
-        }
-
-        ocrButton.disabled =
-            false;
-
-        ocrButton.textContent =
-            "🔎 फोटो का text detect करें";
-    }
-);
-
-canvas.addEventListener(
-    "pointerdown",
-    function(event){
-
-        if(!loaded){
-            return;
-        }
-
-        const point =
-            getCanvasPoint(event);
-
-        const word =
-            findWordAtPoint(
-                point.x,
-                point.y
-            );
-
-        if(!word){
-
-            if(selectedObject){
-
-                selectedObject =
-                    null;
-
-                renderTextLayer();
-            }
-
-            return;
-        }
-
-        const existing =
-            textObjects.find(
-                function(object){
-
-                    return (
-                        Math.abs(
-                            object.x -
-                            word.x0
-                        ) < 5 &&
-                        Math.abs(
-                            object.y -
-                            word.y0
-                        ) < 5
-                    );
-                }
-            );
-
-        let object =
-            existing;
-
-        if(!object){
-
-            saveState();
-
-            object =
-                createObjectFromWord(
-                    word
-                );
-
-            object.applied =
-                false;
-
-            renderTextLayer();
-        }
-
-        selectObject(
-            object
-        );
-
-        setTimeout(
-            function(){
-
-                if(object.content){
-
-                    object.content.focus();
-
-                    const selection =
-                        window.getSelection();
-
-                    const range =
-                        document.createRange();
-
-                    range.selectNodeContents(
-                        object.content
-                    );
-
-                    selection.removeAllRanges();
-
-                    selection.addRange(
-                        range
-                    );
-                }
-
-            },
-            30
-        );
-
-        setStatus(
-            "अब text box के अंदर लिखें।"
-        );
-    }
-);
-
-normalButton.addEventListener(
-    "click",
-    function(){
-
-        fontWeight =
-            "normal";
-
-        normalButton.classList.add(
-            "active"
-        );
-
-        boldButton.classList.remove(
-            "active"
-        );
-
-        if(selectedObject){
-
-            selectedObject.fontWeight =
-                "normal";
-
-            selectedObject.applied =
-                true;
-
-            renderCanvas();
-
-            renderTextLayer();
-
-            selectObject(
-                selectedObject
-            );
-        }
-    }
-);
-
-boldButton.addEventListener(
-    "click",
-    function(){
-
-        fontWeight =
-            "bold";
-
-        boldButton.classList.add(
-            "active"
-        );
-
-        normalButton.classList.remove(
-            "active"
-        );
-
-        if(selectedObject){
-
-            selectedObject.fontWeight =
-                "bold";
-
-            selectedObject.applied =
-                true;
-
-            renderCanvas();
-
-            renderTextLayer();
-
-            selectObject(
-                selectedObject
-            );
-        }
-    }
-);
-
-textInput.addEventListener(
-    "input",
-    function(){
-
-        if(!selectedObject){
-            return;
-        }
-
-        selectedObject.text =
-            textInput.value;
-
-        selectedObject.applied =
-            true;
-
-        if(selectedObject.content){
-
-            selectedObject.content.textContent =
-                selectedObject.text;
-        }
-
-        renderCanvas();
-    }
-);
-
-fontSizeInput.addEventListener(
-    "input",
-    function(){
-
-        if(!selectedObject){
-            return;
-        }
-
-        selectedObject.fontSize =
-            Math.max(
-                5,
-                Number(
-                    fontSizeInput.value
-                ) || 40
-            );
-
-        selectedObject.applied =
-            true;
-
-        renderCanvas();
-        renderTextLayer();
-
-        selectObject(
-            selectedObject
-        );
-    }
-);
-
-textColorInput.addEventListener(
-    "input",
-    function(){
-
-        if(!selectedObject){
-            return;
-        }
-
-        selectedObject.color =
-            textColorInput.value;
-
-        selectedObject.applied =
-            true;
-
-        renderCanvas();
-        renderTextLayer();
-
-        selectObject(
-            selectedObject
-        );
-    }
-);
-
-applyButton.addEventListener(
-    "click",
-    function(){
-
-        if(!selectedObject){
-
-            setStatus(
-                "पहले किसी text box को select करें।"
-            );
-
-            return;
-        }
-
-        saveState();
-
-        selectedObject.text =
-            textInput.value;
-
-        selectedObject.fontSize =
-            Math.max(
-                5,
-                Number(
-                    fontSizeInput.value
-                ) || 40
-            );
-
-        selectedObject.color =
-            textColorInput.value;
-
-        selectedObject.fontWeight =
-            fontWeight;
-
-        selectedObject.applied =
-            true;
-
-        renderCanvas();
-        renderTextLayer();
-
-        selectObject(
-            selectedObject
-        );
-
-        setStatus(
-            "text successfully apply हो गया।"
-        );
-    }
-);
-
-deleteButton.addEventListener(
-    "click",
-    function(){
-
-        if(!selectedObject){
-
-            setStatus(
-                "पहले text box select करें।"
-            );
-
-            return;
-        }
-
-        saveState();
-
-        const id =
-            selectedObject.id;
-
-        textObjects =
-            textObjects.filter(
-                function(object){
-
-                    return object.id !== id;
-                }
-            );
-
-        selectedObject =
-            null;
-
-        renderCanvas();
-
-        renderTextLayer();
-
-        setStatus(
-            "selected text box delete हो गया।"
-        );
-    }
-);
-
-undoButton.addEventListener(
-    "click",
-    function(){
-
-        restoreState();
-    }
-);
-
-resetButton.addEventListener(
-    "click",
-    function(){
-
-        if(!loaded){
-            return;
-        }
-
-        saveState();
-
-        textObjects = [];
-
-        selectedObject = null;
-
-        ocrWords = [];
-
-        renderCanvas();
-
-        renderTextLayer();
-
-        detectedInfo.style.display =
-            "none";
-
-        setStatus(
-            "सभी text edits हटाकर original photo वापस आ गई।"
-        );
-    }
-);
-
-downloadButton.addEventListener(
-    "click",
-    function(){
-
-        if(!loaded){
-
-            setStatus(
-                "पहले फोटो चुनें।"
-            );
-
-            return;
-        }
-
-        selectedObject =
-            null;
-
-        renderCanvas();
-
-        const link =
-            document.createElement("a");
-
-        canvas.toBlob(
-            function(blob){
-
-                if(!blob){
-
-                    setStatus(
-                        "image तैयार नहीं हो सकी।"
-                    );
-
-                    return;
-                }
-
-                const url =
-                    URL.createObjectURL(
-                        blob
-                    );
-
-                link.href =
-                    url;
-
-                link.download =
-                    "edited-photo.png";
-
-                document.body.appendChild(
-                    link
-                );
-
-                link.click();
-
-                document.body.removeChild(
-                    link
-                );
-
-                setTimeout(
-                    function(){
-
-                        URL.revokeObjectURL(
-                            url
-                        );
-
-                    },
-                    1000
-                );
-
-                renderTextLayer();
-
-                setStatus(
-                    "edited photo original resolution में तैयार हो गई।"
-                );
-            },
-            "image/png",
-            1
-        );
-    }
-);
-
-window.addEventListener(
-    "resize",
-    function(){
-
-        if(
-            loaded &&
-            selectedObject
-        ){
-
-            renderTextLayer();
-
-            selectObject(
-                selectedObject
-            );
-        }
-    }
-);
+document.getElementById('soundBtn').addEventListener('click', (e)=>{
+  ensureAudio();
+  soundOn = !soundOn;
+  e.target.textContent = soundOn ? '🔊' : '🔇';
+});
+
+/* init */
+document.getElementById('startHighScore').textContent = 'Best: '+highScore;
+resize();
+initStars();
+drawBackground();
+updateHUD();
+requestAnimationFrame(loop);
+
+})();
 </script>
-
 </body>
 </html>
